@@ -5,12 +5,16 @@ import (
 	"net/http"
 )
 
-func helloHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "Hello, World!")
-}
-
 func main() {
-	http.HandleFunc("/", helloHandler)
-	fmt.Println("Server running on http://localhost:8080")
+
+	fs := http.FileServer(http.Dir("static"))
+	http.Handle("/static/", http.StripPrefix("/static/", fs))
+	// 1. Les routes
+	http.HandleFunc("/agents", AgentsHandler)
+	http.HandleFunc("/maps", MapsHandler)
+	http.HandleFunc("/agents/", AgentDetailHandler) // Le slash final est vital ici
+
+	// 2. Lancement
+	fmt.Println("Serveur lancé sur : http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }

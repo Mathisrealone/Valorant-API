@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agents Valorant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <h1>Tous les Agents</h1>
+
+  <div class="agent-grid">
+    {{range .Data}}
+    <div class="agent-card">
+      <img src="{{.Portrait}}" width="150" alt="{{.Name}}">
+
+      <h3>
+        <a href="/agents/{{.Name}}">{{.Name}}</a>
+      </h3>
+    </div>
+    {{end}}
+  </div>
+  <p><a href="/maps">Voir les Maps</a></p>
+</body>
+
+</html>

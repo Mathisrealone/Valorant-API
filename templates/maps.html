@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maps Valorant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <h1>CARTES</h1>
+  {{range .Data}}
+  <div class="map-card">
+    <h2>{{.Name}}</h2>
+    <img src="{{.Splash}}" width="200">
+  </div>
+  {{end}}
+  <p><a href="/agents">Voir les agents</a></p>
+</body>
+
+</html>

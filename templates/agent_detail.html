@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Détails de {{.Name}}</title>
+</head>
+
+<body>
+  <a href="/agents">← Retour</a>
+
+  <h1>{{.Name}}</h1>
+
+  <div class="role-section">
+    <img src="{{.Role.DisplayIcon}}" width="30" alt="icon role">
+    <strong>Rôle : {{.Role.DisplayName}}</strong>
+  </div>
+
+  <img src="{{.Portrait}}" width="300" alt="{{.Name}}">
+
+  <h3>Histoire</h3>
+  <p>{{.Description}}</p>
+
+  <hr>
+
+  <h3>Capacités</h3>
+  <div class="abilities-container">
+    {{range .Abilities}}
+    <div class="ability-card">
+      {{if .DisplayIcon}}
+      <img src="{{.DisplayIcon}}" width="50" alt="{{.DisplayName}}">
+      {{end}}
+      <h4>{{.DisplayName}} ({{.Slot}})</h4>
+      <p>{{.Description}}</p>
+    </div>
+    {{end}}
+  </div>
+</body>
+
+</html>
