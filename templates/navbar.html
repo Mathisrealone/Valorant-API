@@ -4,14 +4,14 @@
     <a href="/agents">Agents</a>
     <a href="/weapons">Armes</a>
     <a href="/maps">Maps</a>
-    {{if .User}}
+    {{if .Username}}
     <a href="/profile">Mon Profil</a>
     {{end}}
   </div>
 
   <div class="nav-auth">
-    {{if .User}}
-    <span>Bonjour, <strong>{{.User}}</strong></span>
+    {{if .Username}}
+    <span>Bonjour, <strong>{{.Username}}</strong></span>
     <a href="/logout" style="margin-left:10px; color: red;">Déconnexion</a>
     {{else}}
     <a href="/login">Connexion</a>

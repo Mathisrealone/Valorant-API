@@ -1,23 +1,45 @@
 package main
 
-import "gorm.io/gorm" // N'oublie pas cet import en haut du fichier !
+import "gorm.io/gorm"
 
-type Favorite struct {
-	ID       uint   `gorm:"primaryKey"`
-	Username string `gorm:"index"`
-	ItemName string
-	ItemType string // "agent", "skin", ou "map"
-}
-
-type GlobalData struct {
-	User    string      // Le nom de l'utilisateur pour la navbar
-	Content interface{} // N'importe quoi (Agents, Weapons, Maps, etc.)
-}
+// --- LES TABLES DE LA BASE DE DONNÉES ---
 
 type User struct {
 	gorm.Model
 	Username string `gorm:"unique;not null"`
 	Password string `gorm:"not null"`
+	RankName string `gorm:"column:rank_name"` // Le nom (ex: Gold 3)
+	RankIcon string `gorm:"column:rank_icon"` // L'URL de l'image
+	// Cette ligne dit à GORM : "Un utilisateur a plusieurs favoris"
+	Favorites []Favorite `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE;"`
+}
+
+type Favorite struct {
+	gorm.Model      // Ajoute ID, CreatedAt, etc.
+	UserID     uint `gorm:"index"` // La clé étrangère (l'ID du User)
+	ItemName   string
+	ItemType   string // "agent", "weapon", ou "map"
+}
+
+// --- LES STRUCTURES POUR L'AFFICHAGE (DATA) ---
+
+type GlobalData struct {
+	User    string      // Le nom (pour l'affichage "Bonjour Mathis")
+	Content interface{} // Les agents, maps, etc.
+}
+
+// --- LES STRUCTURES POUR L'API VALORANT ---
+
+type Tier struct {
+	TierName  string `json:"tierName"`
+	SmallIcon string `json:"smallIcon"`
+	Rank      int    `json:"rank"`
+}
+
+type CompetitiveTierResponse struct {
+	Data []struct {
+		Tiers []Tier `json:"tiers"`
+	} `json:"data"`
 }
 
 type Skin struct {
@@ -60,8 +82,8 @@ type Agent struct {
 	Name        string    `json:"displayName"`
 	Description string    `json:"description"`
 	Portrait    string    `json:"fullPortrait"`
-	Role        Role      `json:"role"`      // Ajout du rôle
-	Abilities   []Ability `json:"abilities"` // Ajout de la liste des capacités
+	Role        Role      `json:"role"`
+	Abilities   []Ability `json:"abilities"`
 }
 
 type AgentResponse struct {

@@ -1,36 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/static/style.css">
-  <title>{{.Content.Name}}</title>
+  {{/* On remplace .Content par .Weapon */}}
+  <title>Détails : {{.Weapon.Name}}</title>
 </head>
 
 <body>
-  {{template "navbar" .}} <a href="/weapons">← Retour</a>
+  {{/* 1. On donne l'objet User à la navbar pour Albert */}}
+  {{template "navbar" .User}}
 
-  <h1>{{.Content.Name}}</h1>
-  <img src="{{.Content.Icon}}" width="400">
+  <a href="/weapons" class="back-link">← Retour à l'arsenal</a>
+
+  <h1>{{.Weapon.Name}}</h1>
+
+  <img src="{{.Weapon.Icon}}" class="main-weapon-img" alt="{{.Weapon.Name}}">
 
   <div class="infos">
-    <p><strong>Prix :</strong> {{.Content.Stats.Price}} Creds</p>
-    <p><strong>Catégorie :</strong> {{.Content.Stats.Category}}</p>
-    <p><strong>Chargeur :</strong> {{.Content.Stats.MagazineSize}}</p>
+    {{if .Weapon.Stats}}
+    <p><strong>Prix :</strong> {{.Weapon.Stats.Price}} Creds</p>
+    {{end}}
   </div>
 
   <hr>
+
   <h2>Skins disponibles</h2>
+
   <div class="skin-grid">
-    {{range .Content.Skins}} {{if .Icon}}
+    {{/* 2. On boucle sur .Weapon.Skins */}}
+    {{range .Weapon.Skins}}
+    {{if .Icon}}
     <div class="skin-card">
-      <img src="{{.Icon}}" width="150">
-      <p>{{.Name}}</p>
-      {{if $.User}} <form action="/toggle-favorite" method="POST">
+      <img src="{{.Icon}}" alt="{{.Name}}">
+      <p><strong>{{.Name}}</strong></p>
+
+      {{/* 3. On vérifie si Albert est connecté avec $.User.Username */}}
+      {{if $.User.Username}}
+      <form action="/toggle-favorite" method="POST">
         <input type="hidden" name="itemName" value="{{.Name}}">
         <input type="hidden" name="itemType" value="skin">
-        <button type="submit">⭐</button>
+        <button type="submit" class="btn-fav">⭐ Favori</button>
       </form>
       {{end}}
     </div>

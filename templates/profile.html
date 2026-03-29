@@ -8,29 +8,77 @@
 </head>
 
 <body>
-  {{template "navbar" .}}
+  {{template "navbar" .User}} <div class="profile-header">
+    <h1>Bienvenue, {{.User.Username}} !</h1>
 
-  <h1>Bienvenue sur ton profil, {{.User}} !</h1>
-
-  <h2>Tes Favoris</h2>
-  <div class="fav-container">
-    {{if not .Favorites}}
-    <p>Tu n'as pas encore ajouté de favoris.</p>
-    {{else}}
-    <ul>
-      {{range .Favorites}}
-      <li>
-        <strong>{{.ItemName}}</strong> ({{.ItemType}})
-        <form action="/toggle-favorite" method="POST" style="display:inline;">
-          <input type="hidden" name="itemName" value="{{.ItemName}}">
-          <input type="hidden" name="itemType" value="{{.ItemType}}">
-          <button type="submit">Retirer</button>
-        </form>
-      </li>
+    <div class="current-rank">
+      {{if .User.RankIcon}}
+      <img src="{{.User.RankIcon}}" alt="Rang Icon" width="60">
+      <p>Rang actuel : <strong>{{.User.RankName}}</strong></p>
+      {{else}}
+      <p><em>Aucun rang sélectionné. Choisis-en un ci-dessous !</em></p>
       {{end}}
-    </ul>
-    {{end}}
-  </div>
+    </div>
+
+    <hr>
+
+    <h3>Mettre à jour ton rang</h3>
+    <form action="/update-rank" method="POST">
+      <label>Choisir ton rang :</label>
+
+      <select name="rank_name" id="rankSelect" onchange="updateIconPath()">
+        {{range .AllRanks}}
+        {{/* On enlève le "if gt .Rank 2" juste pour vérifier si les données arrivent */}}
+        <option value="{{.TierName}}" data-icon="{{.SmallIcon}}" {{if eq .TierName $.User.RankName}}selected{{end}}>
+          {{.TierName}}
+        </option>
+        {{end}}
+      </select>
+
+      <input type="hidden" name="rank_icon" id="rankIconInput">
+      <button type="submit">Enregistrer</button>
+    </form>
+
+    <hr>
+
+    <h2>Tes Favoris</h2>
+    <div class="fav-container">
+      {{if not .User.Favorites}}
+      <p>Tu n'as pas encore ajouté de favoris.</p>
+      {{else}}
+      <div class="fav-list">
+        {{range .User.Favorites}}
+        <div class="fav-item">
+          <strong>{{.ItemName}}</strong> <small>({{.ItemType}})</small>
+          <form action="/toggle-favorite" method="POST" style="display:inline;">
+            <input type="hidden" name="itemName" value="{{.ItemName}}">
+            <input type="hidden" name="itemType" value="{{.ItemType}}">
+            <button type="submit" class="btn-remove">Retirer</button>
+          </form>
+        </div>
+        {{end}}
+      </div>
+      {{end}}
+    </div>
+
+    <script>
+      function updateIconPath() {
+        var select = document.getElementById('rankSelect');
+        var iconInput = document.getElementById('rankIconInput');
+
+        // On récupère l'option actuellement sélectionnée
+        var selectedOption = select.options[select.selectedIndex];
+
+        // On met l'URL de l'icône dans l'input caché
+        if (selectedOption) {
+          iconInput.value = selectedOption.getAttribute('data-icon');
+          console.log("Icône mise à jour :", iconInput.value); // Pour vérifier dans F12
+        }
+      }
+
+      // FORCE la mise à jour au chargement de la page
+      window.onload = updateIconPath;
+    </script>
 </body>
 
 </html>

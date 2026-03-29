@@ -1,24 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/static/style.css">
-  <title>Document</title>
+  <title>Arsenal Valorant</title>
 </head>
 
 <body>
-  {{template "navbar" .}}
-  <h1>Arsenal</h1>
-  <div class="grid">
-    {{range .Content.Data}}
-    <div class="card">
-      <img src="{{.Icon}}" width="200">
-      <h3><a href="/weapons/{{.Name}}">{{.Name}}</a></h3>
+  {{/* 1. CORRECTION NAVBAR : On passe .User pour Albert */}}
+  {{template "navbar" .User}}
+
+  <main class="container">
+    <h1>Arsenal</h1>
+
+    <div class="grid">
+      {{/* 2. CORRECTION BOUCLE : On utilise .Weapons (le nom défini dans ton Go) */}}
+      {{range .Weapons}}
+      <div class="card">
+        {{/* Ici, on est à l'intérieur de l'arme, donc on utilise directement .Icon et .Name */}}
+        <img src="{{.Icon}}" width="200" alt="{{.Name}}">
+
+        <h3><a href="/weapons/{{.Name}}">{{.Name}}</a></h3>
+      </div>
+      {{end}}
     </div>
-    {{end}}
-  </div>
+  </main>
 </body>
 
 </html>

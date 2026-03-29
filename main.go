@@ -21,6 +21,7 @@ func main() {
 	http.HandleFunc("/agents/", AgentDetailHandler)
 	http.HandleFunc("/weapons", WeaponsHandler)
 	http.HandleFunc("/weapons/", WeaponDetailHandler)
+	http.HandleFunc("/update-rank", UpdateRankHandler)
 
 	// 2. Lancement
 	fmt.Println("Serveur lancé sur : http://localhost:8080")

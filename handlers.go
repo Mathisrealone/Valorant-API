@@ -2,85 +2,135 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"html/template"
-	"io"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie("session_user")
+	cookieID, err := r.Cookie("session_user_id")
 	if err != nil {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	var favs []Favorite
-	DB.Where("username = ?", cookie.Value).Find(&favs)
+	var user User
+	DB.Preload("Favorites").Where("id = ?", cookieID.Value).First(&user)
 
-	data := struct {
-		User      string
-		Favorites []Favorite
+	// 1. Appel API avec un timeout ou une vérification d'erreur
+	resp, err := http.Get("https://valorant-api.com/v1/competitivetiers?language=fr-FR")
+	if err != nil {
+		fmt.Println("Erreur API Valorant:", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	var rankData CompetitiveTierResponse
+	if err := json.NewDecoder(resp.Body).Decode(&rankData); err != nil {
+		fmt.Println("Erreur décodage JSON:", err)
+		return
+	}
+
+	// 2. Sécuriser la récupération des rangs
+	var allTiers []Tier
+	if len(rankData.Data) > 0 {
+		// On prend le dernier set de rangs disponible (le plus récent)
+		allTiers = rankData.Data[len(rankData.Data)-1].Tiers
+	}
+
+	// DEBUG : Regarde ton terminal ! Si c'est 0, le menu sera vide.
+	fmt.Printf("Nombre de rangs trouvés : %d\n", len(allTiers))
+
+	dataToSend := struct {
+		User     User
+		AllRanks []Tier
 	}{
-		User:      cookie.Value,
-		Favorites: favs,
+		User:     user,
+		AllRanks: allTiers,
 	}
 
 	tmpl, _ := template.ParseFiles("templates/profile.html", "templates/navbar.html")
-	tmpl.Execute(w, data)
+	tmpl.Execute(w, dataToSend)
 }
 
 func ToggleFavoriteHandler(w http.ResponseWriter, r *http.Request) {
-	// 1. On vérifie si l'utilisateur est connecté
-	cookie, err := r.Cookie("session_user")
+	// 1. On vérifie la connexion via le cookie d'ID
+	cookie, err := r.Cookie("session_user_id")
 	if err != nil {
+		// Pas de cookie d'ID ? Direction connexion
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
-	username := cookie.Value
-	itemName := r.FormValue("itemName") // Nom de l'agent, skin ou map
-	itemType := r.FormValue("itemType") // "agent", "skin" ou "map"
+
+	// 2. On récupère l'ID (on transforme le texte "1" en nombre 1)
+	var uID uint
+	fmt.Sscanf(cookie.Value, "%d", &uID)
+
+	itemName := r.FormValue("itemName")
+	itemType := r.FormValue("itemType")
 
 	var existing Favorite
-	// On cherche si ce favori existe déjà pour cet utilisateur
-	result := DB.Where("username = ? AND item_name = ? AND item_type = ?", username, itemName, itemType).First(&existing)
+	// 3. RECHERCHE PAR USER_ID : La relation est là !
+	result := DB.Where("user_id = ? AND item_name = ? AND item_type = ?", uID, itemName, itemType).First(&existing)
 
 	if result.Error == nil {
-		// Si on le trouve, on le supprime (Un-favorite)
+		// Si trouvé, on supprime
 		DB.Delete(&existing)
 	} else {
-		// Sinon, on l'ajoute
+		// Sinon, on crée le favori lié à cet ID
 		newFav := Favorite{
-			Username: username,
+			UserID:   uID, // On utilise l'ID numérique
 			ItemName: itemName,
 			ItemType: itemType,
 		}
 		DB.Create(&newFav)
 	}
 
-	// On recharge la page où on était
+	// On recharge la page précédente
 	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	// On crée un cookie avec le même nom, mais avec une durée de vie expirée
-	cookie := &http.Cookie{
-		Name:   "session_user",
+	// 1. On supprime le cookie d'ID (le plus important pour la sécurité)
+	cookieID := &http.Cookie{
+		Name:   "session_user_id",
 		Value:  "",
 		Path:   "/",
-		MaxAge: -1, // -1 signifie "supprime-moi immédiatement"
+		MaxAge: -1,
 	}
-	http.SetCookie(w, cookie)
+	http.SetCookie(w, cookieID)
 
-	// On redirige l'utilisateur vers la page d'accueil ou de login
+	// 2. On supprime le cookie du nom (pour l'affichage)
+	cookieName := &http.Cookie{
+		Name:   "user_name",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	}
+	http.SetCookie(w, cookieName)
+
+	// 3. Redirection vers le login
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "GET" {
-		tmpl, _ := template.ParseFiles("templates/login.html", "templates/navbar.html")
-		tmpl.Execute(w, nil)
+		// MODIFICATION ICI : On envoie une structure vide au lieu de "nil"
+		// Cela permet à la Navbar de ne pas planter
+		data := struct {
+			User User
+		}{
+			User: User{}, // Un utilisateur vide (pas encore connecté)
+		}
+
+		tmpl, err := template.ParseFiles("templates/login.html", "templates/navbar.html")
+		if err != nil {
+			http.Error(w, "Template introuvable", 500)
+			return
+		}
+		tmpl.Execute(w, data) // On envoie "data" au lieu de "nil"
 		return
 	}
 
@@ -89,103 +139,140 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		password := r.FormValue("password")
 
 		var user User
-		// 1. On cherche l'utilisateur dans la DB par son pseudo
 		result := DB.Where("username = ?", username).First(&user)
 
 		if result.Error != nil {
-			// Si l'utilisateur n'existe pas dans la base
 			http.Error(w, "Utilisateur non trouvé", http.StatusUnauthorized)
 			return
 		}
 
-		// 2. ÉTAPE SÉCURITÉ : COMPARAISON DES HASHES
-		// On compare le mot de passe tapé (password) avec le hash de la DB (user.Password)
 		err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
-
 		if err != nil {
-			// Si le mot de passe est faux, bcrypt renvoie une erreur
 			http.Error(w, "Mot de passe incorrect", http.StatusUnauthorized)
 			return
 		}
 
-		// 3. CRÉATION DE LA SESSION (si le mot de passe est bon)
+		// On stocke l'ID pour la sécurité (session_user_id)
+		userIDStr := fmt.Sprintf("%d", user.ID)
 		cookie := &http.Cookie{
-			Name:     "session_user",
-			Value:    user.Username,
+			Name:     "session_user_id",
+			Value:    userIDStr,
 			Path:     "/",
-			HttpOnly: true, // Petite sécurité en plus pour empêcher le JS de lire le cookie
+			HttpOnly: true,
 		}
 		http.SetCookie(w, cookie)
 
-		// 4. Redirection vers les agents
+		// On stocke le Nom pour la Navbar (user_name)
+		nameCookie := &http.Cookie{
+			Name:  "user_name",
+			Value: user.Username,
+			Path:  "/",
+		}
+		http.SetCookie(w, nameCookie)
+
+		// Direction les agents une fois connecté !
 		http.Redirect(w, r, "/agents", http.StatusSeeOther)
 	}
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	// Si on arrive sur la page normalement (Lien ou URL)
 	if r.Method == "GET" {
-		tmpl, _ := template.ParseFiles("templates/register.html", "templates/navbar.html")
-		tmpl.Execute(w, nil)
+		// MODIFICATION : On envoie une structure avec un User vide
+		// pour que la Navbar ne plante pas en cherchant .User.Username
+		data := struct {
+			User User
+		}{
+			User: User{},
+		}
+
+		tmpl, err := template.ParseFiles("templates/register.html", "templates/navbar.html")
+		if err != nil {
+			http.Error(w, "Template register.html introuvable", 500)
+			return
+		}
+		tmpl.Execute(w, data) // On passe 'data' au lieu de 'nil'
 		return
 	}
 
-	// Si on clique sur le bouton "S'inscrire" (Envoi du formulaire)
 	if r.Method == "POST" {
-		user := r.FormValue("username")
-		pass := r.FormValue("password")
+		username := r.FormValue("username")
+		password := r.FormValue("password")
 
-		// --- ÉTAPE SÉCURITÉ : HACHAGE ---
-		// On transforme "1234" en quelque chose comme "$2a$10$XyZ..."
-		// Le "DefaultCost" est un bon équilibre entre sécurité et vitesse
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
-		if err != nil {
-			http.Error(w, "Erreur lors du hachage du mot de passe", 500)
-			return
-		}
+		// 1. Hachage du mot de passe
+		hashedPassword, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 
-		// On crée l'objet utilisateur avec le mot de passe HACHÉ
-		newUser := User{
-			Username: user,
+		// 2. Création de l'utilisateur
+		user := User{
+			Username: username,
 			Password: string(hashedPassword),
 		}
 
-		// On l'enregistre dans la DB Supabase
-		result := DB.Create(&newUser)
-
+		result := DB.Create(&user)
 		if result.Error != nil {
-			// Si le pseudo existe déjà
-			http.Error(w, "Ce nom d'utilisateur est déjà utilisé.", http.StatusBadRequest)
+			http.Error(w, "Pseudo déjà pris ou erreur base de données", http.StatusBadRequest)
 			return
 		}
 
-		// Une fois inscrit, on l'envoie vers la page de connexion
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		// 3. CONNEXION AUTOMATIQUE
+		// On utilise l'ID généré par GORM
+		userIDStr := fmt.Sprintf("%d", user.ID)
+
+		http.SetCookie(w, &http.Cookie{
+			Name:     "session_user_id",
+			Value:    userIDStr,
+			Path:     "/",
+			HttpOnly: true,
+		})
+
+		http.SetCookie(w, &http.Cookie{
+			Name:  "user_name",
+			Value: user.Username,
+			Path:  "/",
+		})
+
+		// 4. Redirection
+		http.Redirect(w, r, "/agents", http.StatusSeeOther)
 	}
 }
 
 func WeaponsHandler(w http.ResponseWriter, r *http.Request) {
 	// 1. Appel API Armes
-	resp, _ := http.Get("https://valorant-api.com/v1/weapons")
+	resp, err := http.Get("https://valorant-api.com/v1/weapons?language=fr-FR")
+	if err != nil {
+		http.Error(w, "Impossible de contacter l'API", 503)
+		return
+	}
 	defer resp.Body.Close()
-	var weapons WeaponResponse // Ta struct existante
-	data, _ := io.ReadAll(resp.Body)
-	json.Unmarshal(data, &weapons)
 
-	// 2. Récupérer l'utilisateur
-	cookie, err := r.Cookie("session_user")
-	var loggedUser string
-	if err == nil {
-		loggedUser = cookie.Value
+	// 2. Décodage
+	var records WeaponResponse
+	if err := json.NewDecoder(resp.Body).Decode(&records); err != nil {
+		http.Error(w, "Erreur de décodage", 500)
+		return
 	}
 
-	// 3. Envoyer le paquet global
-	dataToSend := GlobalData{
-		User:    loggedUser,
-		Content: weapons,
+	// 3. RÉCUPÉRATION DE L'OBJET USER (Pour la Navbar)
+	var user User
+	if cookie, err := r.Cookie("session_user_id"); err == nil {
+		// On va chercher Albert avec son ID dans la DB
+		DB.First(&user, "id = ?", cookie.Value)
 	}
 
-	tmpl, _ := template.ParseFiles("templates/weapons.html", "templates/navbar.html")
+	// 4. Préparation du paquet de données
+	dataToSend := struct {
+		User    User
+		Weapons []Weapon
+	}{
+		User:    user,         // Albert pour la Navbar
+		Weapons: records.Data, // La liste des armes pour la page
+	}
+
+	// 5. Affichage
+	tmpl, err := template.ParseFiles("templates/weapons.html", "templates/navbar.html")
+	if err != nil {
+		http.Error(w, "Erreur template", 500)
+		return
+	}
 	tmpl.Execute(w, dataToSend)
 }
 
@@ -194,12 +281,15 @@ func WeaponDetailHandler(w http.ResponseWriter, r *http.Request) {
 	weaponName := r.URL.Path[len("/weapons/"):]
 
 	// 2. Appel API
-	resp, _ := http.Get("https://valorant-api.com/v1/weapons")
+	resp, err := http.Get("https://valorant-api.com/v1/weapons?language=fr-FR")
+	if err != nil {
+		http.Error(w, "Erreur API", 500)
+		return
+	}
 	defer resp.Body.Close()
-	data, _ := io.ReadAll(resp.Body)
 
 	var records WeaponResponse
-	json.Unmarshal(data, &records)
+	json.NewDecoder(resp.Body).Decode(&records)
 
 	// 3. On cherche l'arme correspondante
 	var selectedWeapon Weapon
@@ -210,85 +300,101 @@ func WeaponDetailHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 4. RÉCUPÉRATION DU COOKIE (Session)
-	cookie, err := r.Cookie("session_user")
-	var loggedUser string
-	if err == nil {
-		loggedUser = cookie.Value
+	// 4. RÉCUPÉRATION DE L'OBJET USER (Le secret pour Albert)
+	var user User
+	if cookie, err := r.Cookie("session_user_id"); err == nil {
+		DB.First(&user, "id = ?", cookie.Value)
 	}
 
-	// 5. ON EMBALLE TOUT DANS GLOBALDATA
-	dataToSend := GlobalData{
-		User:    loggedUser,
-		Content: selectedWeapon,
+	// 5. ON EMBALLE TOUT (On utilise les mêmes noms que dans ton HTML !)
+	dataToSend := struct {
+		User   User
+		Weapon Weapon
+	}{
+		User:   user,           // Pour {{.User}} et la Navbar
+		Weapon: selectedWeapon, // Pour {{.Weapon}} dans ton HTML
 	}
 
-	// 6. Affichage avec le paquet dataToSend
-	tmpl, _ := template.ParseFiles("templates/weapon_detail.html", "templates/navbar.html")
+	// 6. Affichage
+	tmpl, err := template.ParseFiles("templates/weapon_detail.html", "templates/navbar.html")
+	if err != nil {
+		http.Error(w, "Erreur template", 500)
+		return
+	}
 	tmpl.Execute(w, dataToSend)
 }
 
 func AgentsHandler(w http.ResponseWriter, r *http.Request) {
-	// 1. On récupère les agents sur l'API
-	resp, err := http.Get("https://valorant-api.com/v1/agents")
+	// 1. Récupération des agents
+	resp, err := http.Get("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=fr-FR")
 	if err != nil {
-		http.Error(w, "Erreur API", 500)
+		http.Error(w, "Impossible de récupérer les agents", http.StatusServiceUnavailable)
 		return
 	}
 	defer resp.Body.Close()
 
-	data, _ := io.ReadAll(resp.Body)
 	var records AgentResponse
-	json.Unmarshal(data, &records)
+	json.NewDecoder(resp.Body).Decode(&records)
 
-	// 2. On regarde si l'utilisateur est connecté (via le cookie)
-	cookie, err := r.Cookie("session_user")
-	var loggedUser string
-	if err == nil {
-		loggedUser = cookie.Value
+	// 2. RÉCUPÉRATION DE L'UTILISATEUR (Indispensable pour Albert)
+	// On récupère l'ID depuis le cookie de session (comme dans le profil)
+	var user User
+	if cookie, err := r.Cookie("session_user_id"); err == nil {
+		DB.First(&user, "id = ?", cookie.Value)
 	}
 
-	// 3. ON UTILISE LA STRUCTURE COMMUNE DE structs.go
-	// On met "records" dans Content
-	dataToSend := GlobalData{
-		User:    loggedUser,
-		Content: records,
+	// 3. Préparation du paquet de données (Même format que le profil !)
+	dataToSend := struct {
+		User   User
+		Agents []Agent
+	}{
+		User:   user,
+		Agents: records.Data,
 	}
 
-	// 4. On envoie TOUT au template
-	tmpl, _ := template.ParseFiles("templates/agents.html", "templates/navbar.html")
+	// 4. Rendu
+	tmpl, err := template.ParseFiles("templates/agents.html", "templates/navbar.html")
+	if err != nil {
+		http.Error(w, "Erreur template", 500)
+		return
+	}
 	tmpl.Execute(w, dataToSend)
 }
 
 func MapsHandler(w http.ResponseWriter, r *http.Request) {
 	// 1. Récupération des Maps via l'API
-	resp, err := http.Get("https://valorant-api.com/v1/maps")
+	resp, err := http.Get("https://valorant-api.com/v1/maps?language=fr-FR")
 	if err != nil {
 		http.Error(w, "Erreur API Maps", 500)
 		return
 	}
 	defer resp.Body.Close()
 
-	data, _ := io.ReadAll(resp.Body)
-	var records MapResponse // Assure-toi que cette struct existe dans structs.go
-	json.Unmarshal(data, &records)
+	var records MapResponse
+	json.NewDecoder(resp.Body).Decode(&records)
 
-	// 2. Vérification de la session (Cookie)
-	cookie, err := r.Cookie("session_user")
-	var loggedUser string
-	if err == nil {
-		loggedUser = cookie.Value
+	// 2. RÉCUPÉRATION DE L'OBJET USER (Pour Albert)
+	var user User
+	if cookie, err := r.Cookie("session_user_id"); err == nil {
+		// On cherche l'utilisateur complet en base de données
+		DB.First(&user, "id = ?", cookie.Value)
 	}
 
-	// 3. Préparation du paquet global
-	// On met les maps dans "Content" et le nom dans "User"
-	dataToSend := GlobalData{
-		User:    loggedUser,
-		Content: records,
+	// 3. Préparation du paquet de données harmonisé
+	dataToSend := struct {
+		User User
+		Maps []Map
+	}{
+		User: user,         // Le "dossier" Albert pour la Navbar
+		Maps: records.Data, // La liste des maps pour la page
 	}
 
 	// 4. Affichage du template
-	tmpl, _ := template.ParseFiles("templates/maps.html", "templates/navbar.html")
+	tmpl, err := template.ParseFiles("templates/maps.html", "templates/navbar.html")
+	if err != nil {
+		http.Error(w, "Erreur template", 500)
+		return
+	}
 	tmpl.Execute(w, dataToSend)
 }
 
@@ -297,13 +403,13 @@ func AgentDetailHandler(w http.ResponseWriter, r *http.Request) {
 	agentName := r.URL.Path[len("/agents/"):]
 
 	// 2. On appelle l'API
-	resp, _ := http.Get("https://valorant-api.com/v1/agents")
+	resp, _ := http.Get("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=fr-FR")
 	defer resp.Body.Close()
-	data, _ := io.ReadAll(resp.Body)
-	var records AgentResponse
-	json.Unmarshal(data, &records)
 
-	// 3. On cherche l'agent
+	var records AgentResponse
+	json.NewDecoder(resp.Body).Decode(&records)
+
+	// 3. On cherche l'agent sélectionné
 	var selectedAgent Agent
 	for _, a := range records.Data {
 		if a.Name == agentName {
@@ -312,20 +418,66 @@ func AgentDetailHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 4. RÉCUPÉRER L'UTILISATEUR (Session)
-	cookie, err := r.Cookie("session_user")
-	var loggedUser string
-	if err == nil {
-		loggedUser = cookie.Value
+	// 4. RÉCUPÉRATION DE L'OBJET USER (Le secret d'Albert)
+	var user User
+	if cookie, err := r.Cookie("session_user_id"); err == nil {
+		DB.First(&user, "id = ?", cookie.Value)
 	}
 
-	// 5. PAQUET GLOBAL
-	dataToSend := GlobalData{
-		User:    loggedUser,
-		Content: selectedAgent, // Ici Content est un seul objet "Agent"
+	// 5. PAQUET DE DONNÉES HARMONISÉ
+	dataToSend := struct {
+		User  User
+		Agent Agent
+	}{
+		User:  user,          // Pour la Navbar
+		Agent: selectedAgent, // Pour le détail de l'agent
 	}
 
 	// 6. Affichage
 	tmpl, _ := template.ParseFiles("templates/agent_detail.html", "templates/navbar.html")
 	tmpl.Execute(w, dataToSend)
+}
+
+func UpdateRankHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Redirect(w, r, "/profile", http.StatusSeeOther)
+		return
+	}
+
+	// 1. Récupérer l'ID
+	cookie, err := r.Cookie("session_user_id")
+	if err != nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// 2. Récupérer les données du formulaire
+	newRankName := r.FormValue("rank_name")
+	newRankIcon := r.FormValue("rank_icon")
+
+	// LOG de contrôle (Vérifie bien que l'URL de l'icon n'est pas vide dans ton terminal)
+	fmt.Printf("Mise à jour demandée : %s | Icon : %s\n", newRankName, newRankIcon)
+
+	// 3. MISE À JOUR SÉCURISÉE
+	var user User
+	// On récupère l'utilisateur existant
+	if err := DB.First(&user, "id = ?", cookie.Value).Error; err != nil {
+		fmt.Println("Erreur : Utilisateur introuvable", err)
+		http.Redirect(w, r, "/profile", http.StatusSeeOther)
+		return
+	}
+
+	// On change les valeurs manuellement
+	user.RankName = newRankName
+	user.RankIcon = newRankIcon
+
+	// On sauvegarde l'objet complet (cela mettra à jour rank_name et rank_icon)
+	if err := DB.Save(&user).Error; err != nil {
+		fmt.Println("Erreur lors de la sauvegarde GORM:", err)
+	} else {
+		fmt.Println("✅ Base de données mise à jour avec succès !")
+	}
+
+	// 4. Redirection
+	http.Redirect(w, r, "/profile", http.StatusSeeOther)
 }

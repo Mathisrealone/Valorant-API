@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
@@ -9,16 +9,29 @@
 </head>
 
 <body>
-  {{template "navbar" .}}
+  {{/* 1. On passe .User à la navbar (qui sera vide au début) */}}
+  {{template "navbar" .User}}
+
   <div class="auth-form">
     <h1>Se connecter</h1>
+
     <form action="/login" method="POST">
-      <label>Pseudo :</label>
-      <input type="text" name="username" required>
-      <label>Mot de passe :</label>
-      <input type="password" name="password" required>
+      <div class="form-group">
+        <label>Pseudo :</label>
+        <input type="text" name="username" required placeholder="Ton pseudo...">
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe :</label>
+        <input type="password" name="password" required placeholder="********">
+      </div>
+
       <button type="submit">Connexion</button>
     </form>
+
+    <p style="margin-top: 15px;">
+      Pas encore de compte ? <a href="/register">S'inscrire ici</a>
+    </p>
   </div>
 </body>
 

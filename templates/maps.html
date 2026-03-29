@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
@@ -9,18 +9,21 @@
 </head>
 
 <body>
-  {{template "navbar" .}}
+  {{/* 1. On donne l'objet User à la navbar */}}
+  {{template "navbar" .User}}
 
   <h1>CARTES</h1>
 
   <div class="grid-container">
-    {{range .Content.Data}}
+    {{/* 2. On utilise .Maps (le nom qu'on a mis dans le handler) */}}
+    {{range .Maps}}
     <div class="map-card">
       <img src="{{.Splash}}" width="200" alt="{{.DisplayName}}">
 
       <h2>{{.DisplayName}}</h2>
 
-      {{if $.User}}
+      {{/* 3. On vérifie si Albert est connecté avec .User.Username */}}
+      {{if $.User.Username}}
       <form action="/toggle-favorite" method="POST">
         <input type="hidden" name="itemName" value="{{.DisplayName}}">
         <input type="hidden" name="itemType" value="map">
@@ -30,8 +33,6 @@
     </div>
     {{end}}
   </div>
-
-  <p><a href="/agents">Voir les agents</a></p>
 </body>
 
 </html>

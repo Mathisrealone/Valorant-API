@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
@@ -9,11 +9,14 @@
 </head>
 
 <body>
-  {{template "navbar" .}}
+  {{/* 1. On passe l'objet User à la navbar pour afficher "Bonjour Albert" */}}
+  {{template "navbar" .User}}
+
   <h1>Tous les Agents</h1>
 
   <div class="agent-grid">
-    {{range .Content.Data}}
+    {{/* 2. On change .Content.Data par .Agents car c'est le nom dans notre nouveau handler */}}
+    {{range .Agents}}
     <div class="agent-card">
       <img src="{{.Portrait}}" width="150" alt="{{.Name}}">
 
@@ -23,7 +26,6 @@
     </div>
     {{end}}
   </div>
-  <p><a href="/maps">Voir les Maps</a></p>
 </body>
 
 </html>

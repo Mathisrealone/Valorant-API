@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
@@ -9,7 +9,8 @@
 </head>
 
 <body>
-  {{template "navbar" .}}
+  {{/* 1. On passe .User à la navbar (qui sera vide via ton RegisterHandler) */}}
+  {{template "navbar" .User}}
 
   <div class="auth-form">
     <h1>Créer un compte</h1>
@@ -24,7 +25,9 @@
       </div>
       <button type="submit" class="btn-submit">S'inscrire</button>
     </form>
-    <p>Déjà membre ? <a href="/login">Connectez-vous ici</a></p>
+    <p style="margin-top: 15px;">
+      Déjà membre ? <a href="/login">Connectez-vous ici</a>
+    </p>
   </div>
 </body>
 

@@ -3,27 +3,33 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Détails de {{.Content.Name}}</title>
+  {{/* On remplace .Content par .Agent */}}
+  <title>Détails de {{.Agent.Name}}</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-  {{template "navbar" .}} <a href="/agents">← Retour</a>
+  {{/* 1. On passe l'objet User à la navbar pour Albert */}}
+  {{template "navbar" .User}}
 
-  <h1>{{.Content.Name}}</h1>
+  <a href="/agents">← Retour</a>
+
+  <h1>{{.Agent.Name}}</h1>
+
   <div class="role-section">
-    <img src="{{.Content.Role.DisplayIcon}}" width="30" alt="icon role">
-    <strong>Rôle : {{.Content.Role.DisplayName}}</strong>
+    <img src="{{.Agent.Role.DisplayIcon}}" width="30" alt="icon role">
+    <strong>Rôle : {{.Agent.Role.DisplayName}}</strong>
   </div>
 
-  <img src="{{.Content.Portrait}}" width="300" alt="{{.Content.Name}}">
+  <img src="{{.Agent.Portrait}}" width="300" alt="{{.Agent.Name}}">
 
   <h3>Histoire</h3>
-  <p>{{.Content.Description}}</p>
+  <p>{{.Agent.Description}}</p>
 
-  {{if .User}}
+  {{/* 2. .User.Username vérifie si Albert est connecté pour le bouton favoris */}}
+  {{if .User.Username}}
   <form action="/toggle-favorite" method="POST">
-    <input type="hidden" name="itemName" value="{{.Content.Name}}">
+    <input type="hidden" name="itemName" value="{{.Agent.Name}}">
     <input type="hidden" name="itemType" value="agent">
     <button type="submit" class="fav-btn">Ajouter/Retirer des favoris</button>
   </form>
@@ -33,7 +39,9 @@
 
   <h3>Capacités</h3>
   <div class="abilities-container">
-    {{range .Content.Abilities}} <div class="ability-card">
+    {{/* 3. On boucle sur .Agent.Abilities */}}
+    {{range .Agent.Abilities}}
+    <div class="ability-card">
       {{if .DisplayIcon}}
       <img src="{{.DisplayIcon}}" width="50" alt="{{.DisplayName}}">
       {{end}}
