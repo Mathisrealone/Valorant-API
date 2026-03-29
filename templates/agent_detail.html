@@ -31,6 +31,8 @@
   <form action="/toggle-favorite" method="POST">
     <input type="hidden" name="itemName" value="{{.Agent.Name}}">
     <input type="hidden" name="itemType" value="agent">
+    {{/* ON AJOUTE LE PORTRAIT DE L'AGENT ICI */}}
+    <input type="hidden" name="itemIcon" value="{{.Agent.Portrait}}">
     <button type="submit" class="fav-btn">Ajouter/Retirer des favoris</button>
   </form>
   {{end}}

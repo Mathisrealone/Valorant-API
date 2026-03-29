@@ -59,31 +59,35 @@ func ToggleFavoriteHandler(w http.ResponseWriter, r *http.Request) {
 	// 1. On vérifie la connexion via le cookie d'ID
 	cookie, err := r.Cookie("session_user_id")
 	if err != nil {
-		// Pas de cookie d'ID ? Direction connexion
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	// 2. On récupère l'ID (on transforme le texte "1" en nombre 1)
+	// 2. On récupère l'ID
 	var uID uint
 	fmt.Sscanf(cookie.Value, "%d", &uID)
 
 	itemName := r.FormValue("itemName")
 	itemType := r.FormValue("itemType")
+	itemIcon := r.FormValue("itemIcon") // 👈 NOUVEAU : On récupère l'URL de l'image ici !
+
+	// Petit log pour vérifier que l'image est bien là
+	fmt.Printf("⭐ Toggle Favori : %s (%s) | Icon: %s\n", itemName, itemType, itemIcon)
 
 	var existing Favorite
-	// 3. RECHERCHE PAR USER_ID : La relation est là !
+	// 3. RECHERCHE PAR USER_ID
 	result := DB.Where("user_id = ? AND item_name = ? AND item_type = ?", uID, itemName, itemType).First(&existing)
 
 	if result.Error == nil {
 		// Si trouvé, on supprime
 		DB.Delete(&existing)
 	} else {
-		// Sinon, on crée le favori lié à cet ID
+		// Sinon, on crée le favori avec l'icône
 		newFav := Favorite{
-			UserID:   uID, // On utilise l'ID numérique
+			UserID:   uID,
 			ItemName: itemName,
 			ItemType: itemType,
+			ItemIcon: itemIcon, // 👈 NOUVEAU : On l'enregistre en DB
 		}
 		DB.Create(&newFav)
 	}

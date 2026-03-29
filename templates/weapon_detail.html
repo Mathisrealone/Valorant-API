@@ -41,7 +41,7 @@
       {{if $.User.Username}}
       <form action="/toggle-favorite" method="POST">
         <input type="hidden" name="itemName" value="{{.Name}}">
-        <input type="hidden" name="itemType" value="skin">
+        <input type="hidden" name="itemType" value="weapon"> <input type="hidden" name="itemIcon" value="{{.Icon}}">
         <button type="submit" class="btn-fav">⭐ Favori</button>
       </form>
       {{end}}

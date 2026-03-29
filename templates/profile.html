@@ -42,23 +42,70 @@
     <hr>
 
     <h2>Tes Favoris</h2>
-    <div class="fav-container">
-      {{if not .User.Favorites}}
-      <p>Tu n'as pas encore ajouté de favoris.</p>
-      {{else}}
-      <div class="fav-list">
-        {{range .User.Favorites}}
-        <div class="fav-item">
-          <strong>{{.ItemName}}</strong> <small>({{.ItemType}})</small>
-          <form action="/toggle-favorite" method="POST" style="display:inline;">
-            <input type="hidden" name="itemName" value="{{.ItemName}}">
-            <input type="hidden" name="itemType" value="{{.ItemType}}">
-            <button type="submit" class="btn-remove">Retirer</button>
-          </form>
+
+    <div class="fav-sections-container">
+
+      {{/* SECTION 1 : AGENTS */}}
+      <div class="fav-section">
+        <h3>👤 Agents</h3>
+        <div class="grid">
+          {{range $.User.Favorites}}
+          {{if eq .ItemType "agent"}}
+          <div class="card fav-card">
+            <img src="{{.ItemIcon}}" alt="{{.ItemName}}" class="fav-icon-agent">
+            <h4>{{.ItemName}}</h4>
+            {{/* Petit bouton de suppression discret */}}
+            <form action="/toggle-favorite" method="POST">
+              <input type="hidden" name="itemName" value="{{.ItemName}}">
+              <input type="hidden" name="itemType" value="{{.ItemType}}">
+              <button type="submit" class="btn-remove-fav">❌ Retirer</button>
+            </form>
+          </div>
+          {{end}}
+          {{end}}
         </div>
-        {{end}}
       </div>
-      {{end}}
+
+      {{/* SECTION 2 : ARMES */}}
+      <div class="fav-section">
+        <h3>🔫 Armes</h3>
+        <div class="grid">
+          {{range $.User.Favorites}}
+          {{if eq .ItemType "weapon"}}
+          <div class="card fav-card">
+            <img src="{{.ItemIcon}}" alt="{{.ItemName}}" class="fav-icon-weapon">
+            <h4>{{.ItemName}}</h4>
+            <form action="/toggle-favorite" method="POST">
+              <input type="hidden" name="itemName" value="{{.ItemName}}">
+              <input type="hidden" name="itemType" value="{{.ItemType}}">
+              <button type="submit" class="btn-remove-fav">❌ Retirer</button>
+            </form>
+          </div>
+          {{end}}
+          {{end}}
+        </div>
+      </div>
+
+      {{/* SECTION 3 : MAPS */}}
+      <div class="fav-section">
+        <h3>🗺️ Maps</h3>
+        <div class="grid">
+          {{range $.User.Favorites}}
+          {{if eq .ItemType "map"}}
+          <div class="card fav-card map-card">
+            <img src="{{.ItemIcon}}" alt="{{.ItemName}}" class="fav-icon-map">
+            <h4>{{.ItemName}}</h4>
+            <form action="/toggle-favorite" method="POST">
+              <input type="hidden" name="itemName" value="{{.ItemName}}">
+              <input type="hidden" name="itemType" value="{{.ItemType}}">
+              <button type="submit" class="btn-remove-fav">❌ Retirer</button>
+            </form>
+          </div>
+          {{end}}
+          {{end}}
+        </div>
+      </div>
+
     </div>
 
     <script>

@@ -19,6 +19,7 @@ type Favorite struct {
 	UserID     uint `gorm:"index"` // La clé étrangère (l'ID du User)
 	ItemName   string
 	ItemType   string // "agent", "weapon", ou "map"
+	ItemIcon   string
 }
 
 // --- LES STRUCTURES POUR L'AFFICHAGE (DATA) ---

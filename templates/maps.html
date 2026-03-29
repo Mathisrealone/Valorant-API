@@ -27,7 +27,8 @@
       <form action="/toggle-favorite" method="POST">
         <input type="hidden" name="itemName" value="{{.DisplayName}}">
         <input type="hidden" name="itemType" value="map">
-        <button type="submit" class="btn-fav">⭐ Favori</button>
+        <input type="hidden" name="itemIcon" value="{{.Splash}}"> {{/* L'image de fond de la map */}}
+        <button type="submit">⭐ Favori</button>
       </form>
       {{end}}
     </div>
