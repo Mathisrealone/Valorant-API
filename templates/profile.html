@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Mon Profil</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  {{template "navbar" .}}
+
+  <h1>Bienvenue sur ton profil, {{.User}} !</h1>
+
+  <h2>Tes Favoris</h2>
+  <div class="fav-container">
+    {{if not .Favorites}}
+    <p>Tu n'as pas encore ajouté de favoris.</p>
+    {{else}}
+    <ul>
+      {{range .Favorites}}
+      <li>
+        <strong>{{.ItemName}}</strong> ({{.ItemType}})
+        <form action="/toggle-favorite" method="POST" style="display:inline;">
+          <input type="hidden" name="itemName" value="{{.ItemName}}">
+          <input type="hidden" name="itemType" value="{{.ItemType}}">
+          <button type="submit">Retirer</button>
+        </form>
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+  </div>
+</body>
+
+</html>

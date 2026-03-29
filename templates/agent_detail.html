@@ -1,33 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Détails de {{.Name}}</title>
+  <title>Détails de {{.Content.Name}}</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-  <a href="/agents">← Retour</a>
+  {{template "navbar" .}} <a href="/agents">← Retour</a>
 
-  <h1>{{.Name}}</h1>
-
+  <h1>{{.Content.Name}}</h1>
   <div class="role-section">
-    <img src="{{.Role.DisplayIcon}}" width="30" alt="icon role">
-    <strong>Rôle : {{.Role.DisplayName}}</strong>
+    <img src="{{.Content.Role.DisplayIcon}}" width="30" alt="icon role">
+    <strong>Rôle : {{.Content.Role.DisplayName}}</strong>
   </div>
 
-  <img src="{{.Portrait}}" width="300" alt="{{.Name}}">
+  <img src="{{.Content.Portrait}}" width="300" alt="{{.Content.Name}}">
 
   <h3>Histoire</h3>
-  <p>{{.Description}}</p>
+  <p>{{.Content.Description}}</p>
+
+  {{if .User}}
+  <form action="/toggle-favorite" method="POST">
+    <input type="hidden" name="itemName" value="{{.Content.Name}}">
+    <input type="hidden" name="itemType" value="agent">
+    <button type="submit" class="fav-btn">Ajouter/Retirer des favoris</button>
+  </form>
+  {{end}}
 
   <hr>
 
   <h3>Capacités</h3>
   <div class="abilities-container">
-    {{range .Abilities}}
-    <div class="ability-card">
+    {{range .Content.Abilities}} <div class="ability-card">
       {{if .DisplayIcon}}
       <img src="{{.DisplayIcon}}" width="50" alt="{{.DisplayName}}">
       {{end}}

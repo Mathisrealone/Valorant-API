@@ -6,13 +6,21 @@ import (
 )
 
 func main() {
+	InitDB()
 
 	fs := http.FileServer(http.Dir("static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 	// 1. Les routes
+	http.HandleFunc("/toggle-favorite", ToggleFavoriteHandler)
+	http.HandleFunc("/profile", ProfileHandler)
+	http.HandleFunc("/logout", LogoutHandler)
+	http.HandleFunc("/login", LoginHandler)
+	http.HandleFunc("/register", RegisterHandler)
 	http.HandleFunc("/agents", AgentsHandler)
 	http.HandleFunc("/maps", MapsHandler)
-	http.HandleFunc("/agents/", AgentDetailHandler) // Le slash final est vital ici
+	http.HandleFunc("/agents/", AgentDetailHandler)
+	http.HandleFunc("/weapons", WeaponsHandler)
+	http.HandleFunc("/weapons/", WeaponDetailHandler)
 
 	// 2. Lancement
 	fmt.Println("Serveur lancé sur : http://localhost:8080")

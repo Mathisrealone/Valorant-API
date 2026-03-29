@@ -9,10 +9,11 @@
 </head>
 
 <body>
+  {{template "navbar" .}}
   <h1>Tous les Agents</h1>
 
   <div class="agent-grid">
-    {{range .Data}}
+    {{range .Content.Data}}
     <div class="agent-card">
       <img src="{{.Portrait}}" width="150" alt="{{.Name}}">
 

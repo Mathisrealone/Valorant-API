@@ -9,13 +9,28 @@
 </head>
 
 <body>
+  {{template "navbar" .}}
+
   <h1>CARTES</h1>
-  {{range .Data}}
-  <div class="map-card">
-    <h2>{{.Name}}</h2>
-    <img src="{{.Splash}}" width="200">
+
+  <div class="grid-container">
+    {{range .Content.Data}}
+    <div class="map-card">
+      <img src="{{.Splash}}" width="200" alt="{{.DisplayName}}">
+
+      <h2>{{.DisplayName}}</h2>
+
+      {{if $.User}}
+      <form action="/toggle-favorite" method="POST">
+        <input type="hidden" name="itemName" value="{{.DisplayName}}">
+        <input type="hidden" name="itemType" value="map">
+        <button type="submit" class="btn-fav">⭐ Favori</button>
+      </form>
+      {{end}}
+    </div>
+    {{end}}
   </div>
-  {{end}}
+
   <p><a href="/agents">Voir les agents</a></p>
 </body>
 

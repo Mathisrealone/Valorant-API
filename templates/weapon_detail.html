@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>{{.Content.Name}}</title>
+</head>
+
+<body>
+  {{template "navbar" .}} <a href="/weapons">← Retour</a>
+
+  <h1>{{.Content.Name}}</h1>
+  <img src="{{.Content.Icon}}" width="400">
+
+  <div class="infos">
+    <p><strong>Prix :</strong> {{.Content.Stats.Price}} Creds</p>
+    <p><strong>Catégorie :</strong> {{.Content.Stats.Category}}</p>
+    <p><strong>Chargeur :</strong> {{.Content.Stats.MagazineSize}}</p>
+  </div>
+
+  <hr>
+  <h2>Skins disponibles</h2>
+  <div class="skin-grid">
+    {{range .Content.Skins}} {{if .Icon}}
+    <div class="skin-card">
+      <img src="{{.Icon}}" width="150">
+      <p>{{.Name}}</p>
+      {{if $.User}} <form action="/toggle-favorite" method="POST">
+        <input type="hidden" name="itemName" value="{{.Name}}">
+        <input type="hidden" name="itemType" value="skin">
+        <button type="submit">⭐</button>
+      </form>
+      {{end}}
+    </div>
+    {{end}}
+    {{end}}
+  </div>
+</body>
+
+</html>
