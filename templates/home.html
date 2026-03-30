@@ -12,77 +12,83 @@
   {{template "navbar" .}}
 
   <section class="hero">
-    <h1>Bienvenue sur Valorant API Project</h1>
-    <p>L'interface complète pour explorer l'univers de Valorant : Agents, Armes et Maps en temps réel.</p>
+    <div class="hero-content">
+      <h1>Bienvenue sur Valorant API Project</h1>
+      <p>L'interface complète pour explorer l'univers de Valorant : Agents, Armes et Maps en temps réel.</p>
 
-    <div class="hero-buttons">
-      {{if .Username}}
-      <p>Ravi de vous revoir, <strong>{{.Username}}</strong> !</p>
-      <a href="/agents" class="btn btn-primary">Explorer les Agents</a>
-      <a href="/profile" class="btn btn-secondary">Mon Profil</a>
-      {{else}}
-      <a href="/login" class="btn btn-primary">Se Connecter</a>
-      <a href="/register" class="btn btn-secondary">Créer un compte</a>
-      {{end}}
+      <div class="hero-buttons">
+        {{if .Username}}
+        <a href="/agents" class="btn btn-primary">Explorer les Agents</a>
+        <a href="/profile" class="btn btn-secondary">Mon Profil</a>
+        {{else}}
+        <a href="/login" class="btn btn-primary">Se Connecter</a>
+        <a href="/register" class="btn btn-secondary">Créer un compte</a>
+        {{end}}
+      </div>
     </div>
   </section>
 
   <section class="details">
-    <hr>
-    <h2>À propos du projet : Une Architecture Full-Stack Robuste</h2>
-    <p>
-      Ce projet est une application web performante conçue pour les joueurs de Valorant.
-      L'objectif est d'offrir une interface centralisée capable de communiquer en temps réel avec les données
-      officielles
-      du jeu tout en permettant une personnalisation totale pour l'utilisateur.
-    </p>
+    <div class="details-inner">
+      <h2>À propos du projet : Une Architecture Full-Stack Robuste</h2>
+      <p>
+        Ce projet est une application web performante conçue pour les joueurs de Valorant.
+        L'objectif est d'offrir une interface centralisée capable de communiquer en temps réel avec les données
+        officielles
+        du jeu tout en permettant une personnalisation totale pour l'utilisateur.
+      </p>
 
-    <h3>1. Exploration Dynamique de l'Univers Valorant</h3>
-    <p>
-      L'application interroge directement l'<strong>API officielle de Riot Games</strong> pour générer dynamiquement du
-      contenu :
-    </p>
-    <ul>
-      <li><strong>Agents :</strong> Consultation détaillée des rôles, des biographies et de l'ensemble des capacités (C,
-        Q, E, X).</li>
-      <li><strong>Arsenal complet :</strong> Visualisation des armes, de leurs statistiques de pénétration et de la
-        galerie complète des skins.</li>
-      <li><strong>Cartographie :</strong> Liste à jour des maps jouables.</li>
-    </ul>
-    <p>Chaque élément possède sa propre page dédiée grâce à un système de <strong>routes dynamiques</strong> en Go.</p>
+      <h3>1. Exploration Dynamique de l'Univers Valorant</h3>
+      <p>
+        L'application interroge directement l'<strong>API officielle de Riot Games</strong> pour générer dynamiquement
+        du
+        contenu :
+      </p>
+      <ul>
+        <li><strong>Agents :</strong> Consultation détaillée des rôles, des biographies et de l'ensemble des capacités
+          (C,
+          Q, E, X).</li>
+        <li><strong>Arsenal complet :</strong> Visualisation des armes, de leurs statistiques de pénétration et de la
+          galerie complète des skins.</li>
+        <li><strong>Cartographie :</strong> Liste à jour des maps jouables.</li>
+      </ul>
+      <p>Chaque élément possède sa propre page dédiée grâce à un système de <strong>routes dynamiques</strong> en Go.
+      </p>
 
-    <h3>2. Authentification et Persistance avec Supabase</h3>
-    <p>
-      Nous avons mis en place une architecture de données sécurisée basée sur <strong>PostgreSQL</strong> :
-    </p>
-    <ul>
-      <li><strong>Gestion de Profil :</strong> Inscription et connexion sécurisées. Chaque utilisateur dispose d'un
-        profil
-        modifiable.</li>
-      <li><strong>Système de Rangs :</strong> Possibilité pour l'utilisateur de mettre à jour son rang compétitif (Fer,
-        Bronze, Argent, jusqu'à Radiant) directement depuis son tableau de bord.</li>
-      <li><strong>Interaction "Favoris" :</strong> Une fonctionnalité clé permettant d'ajouter ou de retirer des agents
-        et
-        des armes de sa liste personnelle en un clic, avec une mise à jour instantanée en base de données.</li>
-    </ul>
+      <h3>2. Authentification et Persistance avec Supabase</h3>
+      <p>
+        Nous avons mis en place une architecture de données sécurisée basée sur <strong>PostgreSQL</strong> :
+      </p>
+      <ul>
+        <li><strong>Gestion de Profil :</strong> Inscription et connexion sécurisées. Chaque utilisateur dispose d'un
+          profil
+          modifiable.</li>
+        <li><strong>Système de Rangs :</strong> Possibilité pour l'utilisateur de mettre à jour son rang compétitif
+          (Fer,
+          Bronze, Argent, jusqu'à Radiant) directement depuis son tableau de bord.</li>
+        <li><strong>Interaction "Favoris" :</strong> Une fonctionnalité clé permettant d'ajouter ou de retirer des
+          agents
+          et des armes de sa liste personnelle en un clic, avec une mise à jour instantanée en base de données.</li>
+      </ul>
 
-    <h3>3. Expertise Technique & Infrastructure</h3>
-    <p>
-      Le projet repose sur une "Stack" moderne et optimisée :
-    </p>
-    <ul>
-      <li><strong>Backend (Go) :</strong> Utilisation du langage <strong>Golang</strong> pour sa gestion exemplaire de
-        la
-        concurrence et sa rapidité d'exécution.</li>
-      <li><strong>ORM (GORM) :</strong> Manipulation fluide des données entre le code et la base de données.</li>
-      <li><strong>Base de données :</strong> Hébergée sur <strong>Supabase</strong>, utilisant un <strong>Connection
-          Pooler</strong> (port 6543) pour garantir une stabilité parfaite entre le serveur et la base de données sur
-        les
-        réseaux IPv4.</li>
-      <li><strong>Déploiement Continu :</strong> Hébergement sur <strong>Render</strong> avec une intégration Git pour
-        un
-        déploiement automatique à chaque mise à jour du code.</li>
-    </ul>
+      <h3>3. Expertise Technique & Infrastructure</h3>
+      <p>
+        Le projet repose sur une "Stack" moderne et optimisée :
+      </p>
+      <ul>
+        <li><strong>Backend (Go) :</strong> Utilisation du langage <strong>Golang</strong> pour sa gestion exemplaire de
+          la
+          concurrence et sa rapidité d'exécution.</li>
+        <li><strong>ORM (GORM) :</strong> Manipulation fluide des données entre le code et la base de données.</li>
+        <li><strong>Base de données :</strong> Hébergée sur <strong>Supabase</strong>, utilisant un <strong>Connection
+            Pooler</strong> (port 6543) pour garantir une stabilité parfaite entre le serveur et la base de données sur
+          les
+          réseaux IPv4.</li>
+        <li><strong>Déploiement Continu :</strong> Hébergement sur <strong>Render</strong> avec une intégration Git pour
+          un
+          déploiement automatique à chaque mise à jour du code.</li>
+      </ul>
+    </div>
   </section>
 
 </body>

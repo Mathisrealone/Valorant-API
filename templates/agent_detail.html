@@ -8,27 +8,27 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 
-<body>
+<body class="agent-detail-page">
   {{/* 1. On passe l'objet User à la navbar pour Albert */}}
   {{template "navbar" .User}}
 
-  <a href="/agents">← Retour</a>
+  <a href="/agents">← Retour aux agents</a>
 
-  <h1>{{.Agent.Name}}</h1>
+  <h1 class="agent-name-title">{{.Agent.Name}}</h1>
 
   <div class="role-section">
     <img src="{{.Agent.Role.DisplayIcon}}" width="30" alt="icon role">
     <strong>Rôle : {{.Agent.Role.DisplayName}}</strong>
   </div>
 
-  <img src="{{.Agent.Portrait}}" width="300" alt="{{.Agent.Name}}">
+  <img src="{{.Agent.Portrait}}" width="300" alt="{{.Agent.Name}}" class="agent-portrait">
 
   <h3>Histoire</h3>
   <p>{{.Agent.Description}}</p>
 
   {{/* 2. .User.Username vérifie si Albert est connecté pour le bouton favoris */}}
   {{if .User.Username}}
-  <form action="/toggle-favorite" method="POST">
+  <form action="/toggle-favorite" method="POST" class="agent-favorite-form">
     <input type="hidden" name="itemName" value="{{.Agent.Name}}">
     <input type="hidden" name="itemType" value="agent">
     {{/* ON AJOUTE LE PORTRAIT DE L'AGENT ICI */}}

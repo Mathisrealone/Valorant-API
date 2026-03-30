@@ -9,7 +9,7 @@
   <title>Détails : {{.Weapon.Name}}</title>
 </head>
 
-<body>
+<body class="weapon-detail-page">
   {{/* 1. On donne l'objet User à la navbar pour Albert */}}
   {{template "navbar" .User}}
 
@@ -17,7 +17,9 @@
 
   <h1>{{.Weapon.Name}}</h1>
 
-  <img src="{{.Weapon.Icon}}" class="main-weapon-img" alt="{{.Weapon.Name}}">
+  <div class="weapon-main-panel">
+    <img src="{{.Weapon.Icon}}" class="main-weapon-img" alt="{{.Weapon.Name}}">
+  </div>
 
   <div class="infos">
     {{if .Weapon.Stats}}
@@ -42,7 +44,7 @@
       <form action="/toggle-favorite" method="POST">
         <input type="hidden" name="itemName" value="{{.Name}}">
         <input type="hidden" name="itemType" value="weapon"> <input type="hidden" name="itemIcon" value="{{.Icon}}">
-        <button type="submit" class="btn-fav">⭐ Favori</button>
+        <button type="submit" class="btn btn-primary">Ajouter/Retirer des favoris</button>
       </form>
       {{end}}
     </div>

@@ -1,47 +1,1224 @@
-/* La police "Logo" pour les titres Hero */
 @font-face {
-	font-family: "Valorant";
-	src: url("../fonts/VALORANT.woff2") format("woff2");
-	font-weight: normal;
+	font-family: "VALORANT";
+	src: url("/static/fonts/VALORANT.woff2") format("woff2");
+	font-weight: 400;
 	font-style: normal;
+	font-display: swap;
 }
 
-/* La police "Impact" pour les titres de sections */
 @font-face {
 	font-family: "Tungsten";
-	src: url("../fonts/Tungsten-Bold.woff2") format("woff2");
-	font-weight: bold;
+	src: url("/static/fonts/Tungsten-Bold.woff2") format("woff2");
+	font-weight: 700;
 	font-style: normal;
+	font-display: swap;
 }
 
-/* La police de lecture pour tout le site */
 @font-face {
 	font-family: "DINNext";
-	src: url("../fonts/DINNextW1G-Regular.woff2") format("woff2");
-	font-weight: normal;
+	src: url("/static/fonts/DINNextW1G-Regular.woff2") format("woff2");
+	font-weight: 400;
 	font-style: normal;
+	font-display: swap;
 }
 
+:root {
+	--valorant-bg: #0f1923;
+	--valorant-bg-soft: #16212b;
+	--valorant-red: #ff4655;
+	--valorant-text: #ece8e1;
+	--valorant-muted: #7e7e7e;
+	--valorant-light: #ece8e1;
+	--valorant-dark: #0f1923;
+	--navbar-height: 84px;
+	--section-padding: clamp(2rem, 4vw, 5rem);
+	--container-width: 1200px;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	width: 100%;
+	min-height: 100%;
+}
+
+body {
+	background: var(--valorant-bg);
+	color: var(--valorant-text);
+	font-family: "DINNext", Arial, sans-serif;
+	line-height: 1.65;
+	padding-top: var(--navbar-height);
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+	transition:
+		color 0.2s ease,
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		transform 0.2s ease;
+}
+
+img {
+	max-width: 100%;
+	display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	text-wrap: balance;
+}
+
+p,
+li {
+	font-family: "DINNext", Arial, sans-serif;
+}
+
+main,
+section,
+div {
+	position: relative;
+}
+
+/* NAVBAR */
 .navbar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: var(--navbar-height);
+	z-index: 1000;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 10px 20px;
-	background-color: #f4f4f4;
+	padding: 0 clamp(1rem, 3vw, 2.5rem);
+	background: rgba(15, 25, 35, 0.96);
+	backdrop-filter: blur(6px);
+	border-bottom: 1px solid rgba(236, 232, 225, 0.18);
+}
+
+.agents-page .navbar {
+	background: var(--valorant-bg);
 }
 
 .nav-links {
 	display: flex;
-	list-style: none;
-	gap: 20px;
+	align-items: center;
+	gap: clamp(0.6rem, 2vw, 1.6rem);
 }
 
-.nav-links a {
-	text-decoration: none;
-	color: #333;
-	font-weight: bold;
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-right: clamp(0.6rem, 2vw, 1.4rem);
 }
 
-.nav-links a:hover {
-	color: #ff4655; /* Rouge Valorant */
+.nav-brand img {
+	width: 30px;
+	height: 30px;
+	object-fit: contain;
+}
+
+.nav-brand-text {
+	font-family: "VALORANT", sans-serif;
+	font-size: clamp(1.1rem, 1vw + 0.9rem, 1.5rem);
+	color: var(--valorant-red);
+	text-transform: uppercase;
+	letter-spacing: 1.5px;
+}
+
+.nav-link {
+	position: relative;
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.2rem, 1.2vw + 0.9rem, 1.8rem);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--valorant-text);
+	padding: 0.2rem 0;
+}
+
+.nav-link::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: -6px;
+	width: 100%;
+	height: 2px;
+	transform: scaleX(0);
+	transform-origin: left;
+	background: var(--valorant-red);
+	transition: transform 0.2s ease;
+}
+
+.nav-link:hover {
+	color: var(--valorant-red);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+	transform: scaleX(1);
+}
+
+.nav-auth {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	font-family: "DINNext", Arial, sans-serif;
+	font-size: 0.95rem;
+}
+
+.nav-auth span {
+	color: var(--valorant-text);
+}
+
+.nav-auth strong {
+	color: var(--valorant-red);
+	font-weight: 700;
+}
+
+hr {
+	display: none;
+}
+
+/* HERO */
+.hero {
+	position: relative;
+	min-height: calc(100vh - var(--navbar-height));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: clamp(2rem, 5vw, 5rem) 1rem;
+	background-image: url("/static/images/HERO-section-image.jpg");
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	overflow: hidden;
+}
+
+.hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 25, 35, 0.7);
+	z-index: 1;
+}
+
+.hero-content {
+	position: relative;
+	z-index: 2;
+	max-width: 900px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.2rem;
+}
+
+.hero h1 {
+	font-family: "VALORANT", sans-serif;
+	font-size: clamp(2.4rem, 8vw, 6rem);
+	color: var(--valorant-text);
+	text-transform: uppercase;
+	letter-spacing: 2px;
+	line-height: 1;
+}
+
+.hero p {
+	font-family: "DINNext", Arial, sans-serif;
+	font-size: clamp(1rem, 1.2vw + 0.8rem, 1.3rem);
+	color: var(--valorant-text);
+	max-width: 760px;
+	margin: 0 auto;
+}
+
+.hero-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.9rem;
+	margin-top: 0.7rem;
+}
+
+.btn,
+button,
+.btn-submit,
+.btn-fav,
+.fav-btn,
+.btn-remove-fav {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	cursor: pointer;
+	padding: 0.72rem 1.4rem;
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.2rem, 1vw + 0.9rem, 1.55rem);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	border-radius: 0;
+	border: 2px solid transparent;
+	clip-path: polygon(
+		0 0,
+		calc(100% - 14px) 0,
+		100% 14px,
+		100% 100%,
+		14px 100%,
+		0 calc(100% - 14px)
+	);
+}
+
+.btn-primary,
+button[type="submit"],
+.btn-submit,
+.btn-fav,
+.fav-btn {
+	background: var(--valorant-red);
+	color: var(--valorant-text);
+	border-color: var(--valorant-red);
+}
+
+.btn-primary:hover,
+button[type="submit"]:hover,
+.btn-submit:hover,
+.btn-fav:hover,
+.fav-btn:hover {
+	background: var(--valorant-text);
+	color: var(--valorant-dark);
+	border-color: var(--valorant-text);
+	transform: translateY(-2px);
+}
+
+.btn-secondary,
+.nav-btn,
+.btn-remove-fav {
+	background: transparent;
+	color: var(--valorant-text);
+	border-color: var(--valorant-text);
+}
+
+.btn-secondary:hover,
+.nav-btn:hover,
+.btn-remove-fav:hover {
+	background: var(--valorant-text);
+	color: var(--valorant-dark);
+	border-color: var(--valorant-text);
+	transform: translateY(-2px);
+}
+
+.nav-btn {
+	padding: 0.45rem 0.95rem;
+	font-size: clamp(1rem, 1vw + 0.65rem, 1.2rem);
+	clip-path: none;
+	border-width: 1.6px;
+}
+
+/* HOME DETAILS */
+.details {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+	padding: clamp(2.5rem, 5vw, 5rem) 0;
+}
+
+.details-inner {
+	max-width: var(--container-width);
+	margin: 0 auto;
+	padding: 0 var(--section-padding);
+}
+
+.details h2 {
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(2rem, 3.5vw, 3.8rem);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-bottom: 1.4rem;
+	line-height: 1;
+}
+
+.details h3 {
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: var(--valorant-red);
+	margin-top: 1.8rem;
+	margin-bottom: 0.55rem;
+	line-height: 1.1;
+}
+
+.details p,
+.details li {
+	color: var(--valorant-dark);
+	font-family: "DINNext", Arial, sans-serif;
+	font-size: 1.02rem;
+	line-height: 1.72;
+}
+
+.details ul {
+	padding-left: 1.2rem;
+	margin: 0.6rem 0 0.95rem;
+}
+
+/* PAGE AGENTS */
+.agents-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+.maps-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+.weapons-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+.agents-page > h1 {
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: clamp(2rem, 4vw, 3.2rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.maps-page > h1 {
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: clamp(2rem, 4vw, 3.2rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.weapons-page main h1 {
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: clamp(2rem, 4vw, 3.2rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.maps-page .navbar {
+	background: var(--valorant-bg);
+}
+
+.maps-page .map-card .btn {
+	font-size: 1rem;
+}
+
+.weapons-page .navbar {
+	background: var(--valorant-bg);
+}
+
+.weapons-page .weapons-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.weapons-page .weapons-grid .card-link:hover .card h3,
+.weapons-page .weapons-grid .card-link:focus-visible .card h3 {
+	color: var(--valorant-red);
+}
+
+@media (max-width: 900px) {
+	.weapons-page .weapons-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* PAGE AGENT DETAIL */
+.agent-detail-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+.agent-detail-page > h1 {
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: clamp(2rem, 4vw, 3.2rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.agent-detail-page .agent-name-title:hover {
+	color: var(--valorant-dark);
+}
+
+.agent-detail-page > h3,
+.agent-detail-page > p,
+.agent-detail-page .role-section {
+	color: var(--valorant-dark);
+}
+
+.agent-detail-page .role-section {
+	width: fit-content;
+	max-width: min(100%, var(--container-width));
+	margin: 0 auto 1rem;
+	padding: 0.55rem 1rem;
+	background: var(--valorant-bg-soft);
+	color: var(--valorant-text);
+	border: 2px solid rgba(236, 232, 225, 0.24);
+	clip-path: polygon(
+		0 0,
+		calc(100% - 14px) 0,
+		100% 14px,
+		100% 100%,
+		14px 100%,
+		0 calc(100% - 14px)
+	);
+	box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+	gap: 0.55rem;
+}
+
+.agent-detail-page .role-section strong {
+	color: var(--valorant-text);
+}
+
+.agent-detail-page > a[href="/agents"] {
+	color: var(--valorant-dark);
+}
+
+.agent-detail-page > a[href="/agents"]:hover {
+	color: var(--valorant-red);
+}
+
+.agent-detail-page .ability-card p {
+	color: var(--valorant-text);
+}
+
+/* PAGE WEAPON DETAIL */
+.weapon-detail-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+.weapon-detail-page .navbar {
+	background: var(--valorant-bg);
+}
+
+.weapon-detail-page > a[href="/weapons"] {
+	color: var(--valorant-dark);
+}
+
+.weapon-detail-page > a[href="/weapons"]:hover {
+	color: var(--valorant-red);
+}
+
+.weapon-detail-page > h1 {
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: clamp(2rem, 4vw, 3.2rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.weapon-detail-page > h2 {
+	color: var(--valorant-dark);
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.9rem, 3.2vw, 3rem);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	max-width: var(--container-width);
+	margin: 1.2rem auto 1rem;
+	padding-right: var(--section-padding);
+}
+
+.weapon-detail-page .infos p,
+.weapon-detail-page .infos strong {
+	color: var(--valorant-dark);
+}
+
+.weapon-main-panel {
+	max-width: var(--container-width);
+	margin: 0 auto 1rem;
+	padding: 1.1rem var(--section-padding);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 285px;
+	background: var(--valorant-bg-soft);
+	border: 2px solid rgba(236, 232, 225, 0.2);
+	clip-path: polygon(
+		0 0,
+		calc(100% - 20px) 0,
+		100% 20px,
+		100% 100%,
+		20px 100%,
+		0 calc(100% - 20px)
+	);
+	box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+}
+
+.weapon-detail-page .weapon-main-panel .main-weapon-img {
+	padding: 0;
+	margin: 0 auto;
+	max-width: min(100%, 640px);
+	max-height: 240px;
+}
+
+.weapon-detail-page .skin-grid {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(1rem, 2.2vw, 1.5rem);
+}
+
+.weapon-detail-page .skin-card {
+	padding-top: 1.35rem;
+}
+
+.weapon-detail-page .skin-card img {
+	margin-top: 0.4rem;
+}
+
+.weapon-detail-page .skin-card p {
+	color: var(--valorant-text);
+}
+
+.weapon-detail-page .skin-card form {
+	margin-top: 0.7rem;
+}
+
+.weapon-detail-page .skin-card:hover p {
+	color: var(--valorant-red);
+}
+
+.weapon-detail-page .skin-card .btn {
+	font-size: 1rem;
+}
+
+@media (max-width: 1100px) {
+	.weapon-detail-page .skin-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 700px) {
+	.weapon-detail-page .skin-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* PAGE PROFILE */
+.profile-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+.profile-page .navbar {
+	background: var(--valorant-bg);
+}
+
+.profile-page .profile-header h1 {
+	color: var(--valorant-dark);
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: clamp(2rem, 4vw, 3.2rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.profile-page .profile-header h2 {
+	color: var(--valorant-dark);
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.8rem, 3vw, 2.6rem);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	border-left: 8px solid var(--valorant-red);
+	padding-left: 1rem;
+	margin-top: 1.5rem;
+	margin-bottom: 1rem;
+}
+
+.profile-page .profile-header h3 {
+	color: var(--valorant-dark);
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+	text-transform: uppercase;
+	letter-spacing: 0.8px;
+	margin-top: 1rem;
+	margin-bottom: 0.7rem;
+}
+
+.profile-page .profile-header p,
+.profile-page .profile-header label,
+.profile-page .profile-header strong {
+	color: var(--valorant-dark);
+}
+
+.profile-page .profile-header select,
+.profile-page .profile-header input[type="text"],
+.profile-page .profile-header input[type="password"] {
+	color: var(--valorant-dark);
+	background: var(--valorant-bg-soft);
+	border: 1px solid rgba(236, 232, 225, 0.2);
+}
+
+.profile-page .fav-card {
+	background: linear-gradient(180deg, #1a2732 0%, #101a23 100%);
+	border: 1px solid rgba(236, 232, 225, 0.12);
+}
+
+.profile-page .fav-card h4 {
+	color: var(--valorant-text);
+}
+
+.profile-page .fav-card .btn {
+	font-size: 0.9rem;
+	margin-top: 0.4rem;
+}
+
+.profile-page .fav-card form {
+	max-width: none;
+	margin: 0;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.profile-page .fav-card .btn,
+.profile-page .fav-card button[type="submit"] {
+	margin-left: 0;
+	margin-right: auto;
+}
+
+/* TITRES ET CONTAINERS GLOBAUX */
+main.container,
+body > h1,
+body > h2,
+body > h3,
+body > p,
+body > a.back-link,
+body > a[href="/agents"],
+body > a[href="/weapons"] {
+	max-width: var(--container-width);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--section-padding);
+	padding-right: var(--section-padding);
+}
+
+body > h1,
+main h1 {
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(2.2rem, 4vw, 4rem);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: var(--valorant-text);
+	line-height: 1;
+	margin-top: clamp(1.4rem, 3vw, 2.6rem);
+	margin-bottom: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.back-link,
+body > a[href="/agents"],
+body > a[href="/weapons"] {
+	display: inline-flex;
+	align-items: center;
+	margin-top: 1.8rem;
+	margin-bottom: 0.6rem;
+	font-family: "Tungsten", sans-serif;
+	font-size: 1.25rem;
+	text-transform: uppercase;
+	color: var(--valorant-text);
+}
+
+.back-link:hover,
+body > a[href="/agents"]:hover,
+body > a[href="/weapons"]:hover {
+	color: var(--valorant-red);
+}
+
+/* GRILLES LISTES */
+.agent-grid,
+.grid,
+.grid-container,
+.skin-grid {
+	max-width: var(--container-width);
+	margin: 0 auto clamp(2rem, 5vw, 4rem);
+	padding: 0 var(--section-padding);
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+.agent-grid,
+.weapons-grid,
+.grid-container {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-link {
+	display: block;
+	color: inherit;
+	height: 100%;
+}
+
+.card-link .agent-card,
+.card-link .card {
+	height: 100%;
+}
+
+.card-link:focus-visible {
+	outline: none;
+}
+
+.card-link:focus-visible .agent-card,
+.card-link:focus-visible .card {
+	border-color: var(--valorant-red);
+	box-shadow:
+		0 0 0 2px rgba(255, 70, 85, 0.55),
+		0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.agent-card,
+.card,
+.map-card,
+.skin-card,
+.ability-card,
+.fav-card {
+	background: linear-gradient(180deg, #1a2732 0%, #101a23 100%);
+	border: 1px solid rgba(236, 232, 225, 0.12);
+	clip-path: polygon(
+		0 0,
+		calc(100% - 20px) 0,
+		100% 20px,
+		100% 100%,
+		20px 100%,
+		0 calc(100% - 20px)
+	);
+	padding: 1rem;
+	transition:
+		transform 0.2s ease,
+		border-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.agent-card:hover,
+.card:hover,
+.map-card:hover,
+.skin-card:hover,
+.ability-card:hover,
+.fav-card:hover,
+.card-link:hover .agent-card,
+.card-link:hover .card {
+	transform: translateY(-4px) scale(1.01);
+	border: 3px solid var(--valorant-red);
+	box-shadow:
+		0 0 0 1px rgba(255, 70, 85, 0.65),
+		0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Stabilise le rendu texte sur les cartes de capacités */
+.ability-card:hover {
+	transform: translateY(-2px);
+	border: 1px solid var(--valorant-red);
+	box-shadow:
+		0 0 0 2px rgba(255, 70, 85, 0.5),
+		0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.agent-card img,
+.card img,
+.map-card img,
+.skin-card img,
+.ability-card img,
+.main-weapon-img {
+	margin: 0 auto;
+	object-fit: contain;
+}
+
+.agent-grid .agent-card img {
+	width: min(100%, 260px);
+	height: clamp(220px, 26vw, 320px);
+	transform: scale(1.35) translateY(34px);
+	transform-origin: center bottom;
+}
+
+.agent-grid .agent-card {
+	overflow: hidden;
+}
+
+.agent-grid .card-link:hover .agent-card h3,
+.agent-grid .card-link:focus-visible .agent-card h3 {
+	color: var(--valorant-red);
+}
+
+.weapons-grid .card img {
+	width: min(100%, 320px);
+	height: clamp(150px, 18vw, 220px);
+}
+
+.agent-card h3,
+.card h3,
+.map-card h2,
+.skin-card p,
+.fav-card h4,
+.ability-card h4 {
+	margin-top: 0.8rem;
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(1.3rem, 2vw, 1.9rem);
+	text-transform: uppercase;
+	letter-spacing: 0.8px;
+	line-height: 1.1;
+	color: var(--valorant-text);
+}
+
+.agent-card a,
+.card a {
+	color: var(--valorant-text);
+}
+
+.agent-card a:hover,
+.card a:hover {
+	color: var(--valorant-red);
+}
+
+/* DETAILS AGENT / WEAPON */
+.role-section,
+.infos,
+.current-rank,
+.profile-header > p,
+.profile-header > h3,
+.profile-header > h2,
+.abilities-container,
+.fav-sections-container,
+.profile-header form {
+	max-width: var(--container-width);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--section-padding);
+	padding-right: var(--section-padding);
+}
+
+.role-section {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-bottom: 1rem;
+	font-family: "DINNext", Arial, sans-serif;
+}
+
+.agent-portrait {
+	width: min(560px, calc(100% - (var(--section-padding) * 2)));
+	max-width: 100%;
+	margin: 0 auto 1.2rem;
+}
+
+.agent-name-title {
+	transition: color 0.2s ease;
+}
+
+.agent-name-title:hover {
+	color: var(--valorant-red);
+}
+
+.agent-favorite-form {
+	max-width: var(--container-width);
+	margin: 0.8rem auto 1.6rem;
+	padding-left: var(--section-padding);
+	padding-right: var(--section-padding);
+	display: flex;
+	justify-content: center;
+}
+
+.agent-detail-page .agent-favorite-form .fav-btn:hover {
+	background: var(--valorant-bg-soft);
+	color: var(--valorant-text);
+	border-color: var(--valorant-bg-soft);
+}
+
+.abilities-container,
+.fav-sections-container {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 1rem;
+	margin-bottom: 2rem;
+}
+
+.ability-card h4 {
+	transition: color 0.2s ease;
+}
+
+.ability-card:hover h4 {
+	color: var(--valorant-red);
+}
+
+.profile-header {
+	padding-bottom: 2rem;
+}
+
+.profile-header h1,
+.profile-header h2,
+.profile-header h3 {
+	max-width: var(--container-width);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--section-padding);
+	padding-right: var(--section-padding);
+	font-family: "Tungsten", sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	line-height: 1;
+}
+
+/* Align rank section and form to the left */
+.profile-header .current-rank,
+.profile-header form {
+	margin-left: auto;
+	margin-right: auto;
+	max-width: var(--container-width);
+	padding-left: var(--section-padding);
+	padding-right: var(--section-padding);
+}
+
+.profile-header .current-rank {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.profile-header .current-rank img {
+	width: clamp(100px, 18vw, 160px);
+	height: auto;
+	filter: drop-shadow(0 4px 12px rgba(255, 70, 85, 0.3));
+	transition: transform 0.3s ease;
+	margin-bottom: 1rem;
+	display: block;
+}
+
+.profile-header .current-rank img:hover {
+	transform: scale(1.05);
+}
+
+.profile-header .current-rank p {
+	font-family: "DINNext", Arial, sans-serif;
+	font-size: clamp(1rem, 2vw, 1.3rem);
+	color: var(--valorant-text);
+	margin: 0;
+	text-align: center;
+	width: 100%;
+}
+
+.profile-header .current-rank strong {
+	color: var(--valorant-red);
+	font-weight: 600;
+}
+
+/* Style select for rank form */
+.profile-header form select {
+	color: var(--valorant-text) !important;
+	background-color: rgba(15, 25, 35, 0.96) !important;
+}
+
+.profile-header form select option {
+	color: var(--valorant-text);
+	background-color: var(--valorant-bg);
+}
+
+.profile-header form[action="/update-rank"] select {
+	margin-bottom: 0.8rem;
+}
+
+.profile-header form[action="/update-rank"] button[type="submit"] {
+	transition: all 0.3s ease;
+}
+
+.profile-header form[action="/update-rank"] button[type="submit"]:hover {
+	background: var(--valorant-bg-soft);
+	color: var(--valorant-text);
+	border-color: var(--valorant-text);
+}
+
+.profile-header h1 {
+	font-size: clamp(2.2rem, 4vw, 3.8rem);
+	margin-top: 2rem;
+	margin-bottom: 1rem;
+}
+
+.profile-header h2 {
+	font-size: clamp(1.8rem, 3vw, 2.7rem);
+	margin-top: 1.4rem;
+	margin-bottom: 0.8rem;
+}
+
+.profile-header h3 {
+	font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+	margin-top: 1rem;
+	margin-bottom: 0.6rem;
+	color: var(--valorant-red);
+}
+
+.main-weapon-img {
+	max-width: 520px;
+	padding: 0 var(--section-padding);
+	margin: 0 auto 1rem;
+}
+
+/* AUTH */
+.auth-form {
+	width: min(92%, 480px);
+	margin: clamp(2rem, 8vh, 5rem) auto;
+	padding: clamp(1.5rem, 3vw, 2.4rem);
+	background: var(--valorant-bg-soft);
+	border: 1px solid rgba(236, 232, 225, 0.14);
+	clip-path: polygon(
+		0 0,
+		calc(100% - 20px) 0,
+		100% 20px,
+		100% 100%,
+		20px 100%,
+		0 calc(100% - 20px)
+	);
+	box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+}
+
+.auth-form h1 {
+	font-family: "Tungsten", sans-serif;
+	font-size: clamp(2rem, 4vw, 3rem);
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: var(--valorant-light);
+	margin-bottom: 1.1rem;
+	line-height: 1;
+}
+
+.form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	margin-bottom: 1rem;
+}
+
+.form-group label {
+	font-family: "Tungsten", sans-serif;
+	font-size: 1.3rem;
+	letter-spacing: 0.8px;
+	text-transform: uppercase;
+	color: var(--valorant-text);
+}
+
+input,
+select {
+	width: 100%;
+	padding: 0.72rem 0.86rem;
+	font-family: "DINNext", Arial, sans-serif;
+	font-size: 1rem;
+	color: var(--valorant-text);
+	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid rgba(236, 232, 225, 0.24);
+	outline: none;
+}
+
+input::placeholder {
+	color: var(--valorant-muted);
+}
+
+input:focus,
+select:focus {
+	border-color: var(--valorant-red);
+	box-shadow: 0 0 0 1px rgba(255, 70, 85, 0.35);
+}
+
+.auth-form button[type="submit"] {
+	width: 100%;
+	margin-top: 0.5rem;
+}
+
+.auth-form p {
+	margin-top: 1rem;
+	color: var(--valorant-muted);
+}
+
+.auth-form p a {
+	color: var(--valorant-text);
+	font-family: "Tungsten", sans-serif;
+	font-size: 1.2rem;
+	text-transform: uppercase;
+}
+
+.auth-form p a:hover {
+	color: var(--valorant-red);
+}
+
+.login-page,
+.register-page {
+	background: var(--valorant-light);
+	color: var(--valorant-dark);
+}
+
+/* MAPS */
+.grid-container .map-card img {
+	width: 100%;
+	height: clamp(180px, 20vw, 250px);
+	object-fit: cover;
+	border: 1px solid rgba(236, 232, 225, 0.18);
+}
+
+@media (max-width: 1100px) {
+	.agent-grid,
+	.weapons-grid,
+	.grid-container {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 700px) {
+	.agent-grid,
+	.weapons-grid,
+	.grid-container {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+	.navbar {
+		flex-wrap: wrap;
+		height: auto;
+		padding-top: 0.6rem;
+		padding-bottom: 0.6rem;
+		gap: 0.45rem;
+	}
+
+	body {
+		padding-top: 120px;
+	}
+
+	.nav-links {
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 640px) {
+	body {
+		padding-top: 138px;
+	}
+
+	.nav-auth {
+		width: 100%;
+		justify-content: flex-start;
+	}
+
+	.hero-buttons {
+		width: 100%;
+	}
+
+	.btn,
+	.btn-primary,
+	.btn-secondary {
+		width: 100%;
+	}
 }

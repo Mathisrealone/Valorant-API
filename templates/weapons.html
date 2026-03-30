@@ -8,22 +8,23 @@
   <title>Arsenal Valorant</title>
 </head>
 
-<body>
+<body class="weapons-page">
   {{/* 1. CORRECTION NAVBAR : On passe .User pour Albert */}}
   {{template "navbar" .User}}
 
   <main class="container">
     <h1>Arsenal</h1>
 
-    <div class="grid">
+    <div class="grid weapons-grid">
       {{/* 2. CORRECTION BOUCLE : On utilise .Weapons (le nom défini dans ton Go) */}}
       {{range .Weapons}}
-      <div class="card">
-        {{/* Ici, on est à l'intérieur de l'arme, donc on utilise directement .Icon et .Name */}}
-        <img src="{{.Icon}}" width="200" alt="{{.Name}}">
-
-        <h3><a href="/weapons/{{.Name}}">{{.Name}}</a></h3>
-      </div>
+      <a href="/weapons/{{.Name}}" class="card-link" aria-label="Voir les détails de {{.Name}}">
+        <div class="card">
+          {{/* Ici, on est à l'intérieur de l'arme, donc on utilise directement .Icon et .Name */}}
+          <img src="{{.Icon}}" width="200" alt="{{.Name}}">
+          <h3>{{.Name}}</h3>
+        </div>
+      </a>
       {{end}}
     </div>
   </main>

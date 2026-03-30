@@ -1,22 +1,26 @@
 {{define "navbar"}}
 <nav class="navbar">
   <div class="nav-links">
-    <a href="/">Accueil</a>
-    <a href="/agents">Agents</a>
-    <a href="/weapons">Armes</a>
-    <a href="/maps">Maps</a>
+    <div class="nav-brand">
+      <img src="/static/images/Logo-valorant.svg" alt="Logo Valorant">
+      <span class="nav-brand-text">Valorant-API</span>
+    </div>
+    <a href="/" class="nav-link">Accueil</a>
+    <a href="/agents" class="nav-link">Agents</a>
+    <a href="/weapons" class="nav-link">Arsenal</a>
+    <a href="/maps" class="nav-link">Maps</a>
     {{if .Username}}
-    <a href="/profile">Mon Profil</a>
+    <a href="/profile" class="nav-link">Mon Profil</a>
     {{end}}
   </div>
 
   <div class="nav-auth">
     {{if .Username}}
-    <span>Bonjour, <strong>{{.Username}}</strong></span>
-    <a href="/logout" style="margin-left:10px; color: red;">Déconnexion</a>
+    <span>Bonjour <strong>{{.Username}}</strong></span>
+    <a href="/logout" class="btn btn-secondary nav-btn">Déconnexion</a>
     {{else}}
-    <a href="/login">Connexion</a>
-    <a href="/register" style="margin-left:10px;">S'inscrire</a>
+    <a href="/login" class="btn btn-secondary nav-btn">Connexion</a>
+    <a href="/register" class="btn btn-secondary nav-btn">S'inscrire</a>
     {{end}}
   </div>
 </nav>

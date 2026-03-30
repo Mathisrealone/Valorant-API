@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 
-<body>
+<body class="maps-page">
   {{/* 1. On donne l'objet User à la navbar */}}
   {{template "navbar" .User}}
 
@@ -28,7 +28,7 @@
         <input type="hidden" name="itemName" value="{{.DisplayName}}">
         <input type="hidden" name="itemType" value="map">
         <input type="hidden" name="itemIcon" value="{{.Splash}}"> {{/* L'image de fond de la map */}}
-        <button type="submit">⭐ Favori</button>
+        <button type="submit" class="btn btn-primary">Ajouter/Retirer des favoris</button>
       </form>
       {{end}}
     </div>
