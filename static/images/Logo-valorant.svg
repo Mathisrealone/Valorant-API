@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Camada_1" data-name="Camada 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 602.5 492.5">
+  <defs>
+    <style>
+      .cls-1 {
+        /* Nous avons remplacé le violet par le rouge officiel de Valorant */
+        fill: #ff4655;
+        stroke-width: 0px;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="m395,492.5h-185c-7.5,0-12.5-2.5-15-7.5-62.5-80-127.5-157.5-190-237.5-2.5-5-5-7.5-5-12.5V5C0,2.5,0,0,2.5,0h2.5c130,162.5,260,325,387.5,487.5,0,0,0,2.5,2.5,2.5v2.5h0Z"/>
+  <path class="cls-1" d="m595,247.5c-17.5,22.5-37.5,45-55,70-5,5-10,7.5-15,7.5h-180c-2.5,0-5-2.5-2.5-5,0,0,0-2.5,2.5-2.5,60-75,117.5-147.5,177.5-222.5,25-30,50-62.5,72.5-92.5,0-2.5,2.5-2.5,5-2.5h2.5v232.5c-2.5,7.5-5,12.5-7.5,15h0Z"/>
+</svg>

@@ -1,3 +1,27 @@
+/* La police "Logo" pour les titres Hero */
+@font-face {
+	font-family: "Valorant";
+	src: url("../fonts/VALORANT.woff2") format("woff2");
+	font-weight: normal;
+	font-style: normal;
+}
+
+/* La police "Impact" pour les titres de sections */
+@font-face {
+	font-family: "Tungsten";
+	src: url("../fonts/Tungsten-Bold.woff2") format("woff2");
+	font-weight: bold;
+	font-style: normal;
+}
+
+/* La police de lecture pour tout le site */
+@font-face {
+	font-family: "DINNext";
+	src: url("../fonts/DINNextW1G-Regular.woff2") format("woff2");
+	font-weight: normal;
+	font-style: normal;
+}
+
 .navbar {
 	display: flex;
 	justify-content: space-between;
