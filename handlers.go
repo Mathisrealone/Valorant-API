@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
@@ -484,4 +485,37 @@ func UpdateRankHandler(w http.ResponseWriter, r *http.Request) {
 
 	// 4. Redirection
 	http.Redirect(w, r, "/profile", http.StatusSeeOther)
+}
+
+func HomeHandler(w http.ResponseWriter, r *http.Request) {
+	var user User
+	var username string // On crée une variable pour le nom
+
+	if cookie, err := r.Cookie("session_user_id"); err == nil {
+		// On récupère l'utilisateur
+		if err := DB.First(&user, "id = ?", cookie.Value).Error; err == nil {
+			username = user.Username // On remplit le nom si l'utilisateur existe
+		}
+	}
+
+	// ON CRÉE LA STRUCTURE EXACTE QUE TA NAVBAR VEUT
+	data := struct {
+		Username string // Ta navbar utilise .Username
+	}{
+		Username: username,
+	}
+
+	// Chargement des fichiers
+	tmpl, err := template.ParseFiles("templates/home.html", "templates/navbar.html")
+	if err != nil {
+		log.Printf("ERREUR PARSING : %v", err)
+		http.Error(w, "Erreur de template", 500)
+		return
+	}
+
+	// Exécution
+	err = tmpl.Execute(w, data)
+	if err != nil {
+		log.Printf("ERREUR EXECUTION : %v", err)
+	}
 }

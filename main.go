@@ -23,6 +23,7 @@ func main() {
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	// 4. Les routes
+	http.HandleFunc("/", HomeHandler)
 	http.HandleFunc("/toggle-favorite", ToggleFavoriteHandler)
 	http.HandleFunc("/profile", ProfileHandler)
 	http.HandleFunc("/logout", LogoutHandler)
