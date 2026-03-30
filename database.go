@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"os" // INDISPENSABLE pour lire le .env
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -10,21 +12,27 @@ import (
 var DB *gorm.DB
 
 func InitDB() {
-	// Ta chaîne de connexion (DSN)
-	dsn := "host=db.brgezpalinnhyrpytdjg.supabase.co user=postgres password=ruaI4zMoGwGy9Uly dbname=postgres port=5432 sslmode=disable"
+	// 1. On récupère la chaîne de connexion depuis les variables d'environnement
+	dsn := os.Getenv("DB_URL")
+
+	// Sécurité : si la variable est vide, on arrête tout avec un message clair
+	if dsn == "" {
+		log.Fatal("❌ ERREUR : La variable d'environnement DB_URL n'est pas définie dans le fichier .env")
+	}
 
 	var err error
+	// 2. Connexion à Supabase
 	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
 
 	if err != nil {
-		fmt.Println("❌ Erreur de connexion :", err)
+		fmt.Println("❌ Erreur de connexion à la base de données :", err)
 		return
 	}
 
 	fmt.Println("✅ Connexion à Supabase réussie !")
 
-	// On lance la migration pour toutes les tables en une seule ligne
-	// Cela va créer ou mettre à jour les tables "users" et "favorites"
+	// 3. Migration des tables
+	// GORM va créer les colonnes manquantes (comme ItemIcon) automatiquement
 	err = DB.AutoMigrate(&User{}, &Favorite{})
 
 	if err != nil {
