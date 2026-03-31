@@ -1294,7 +1294,8 @@ select:focus {
 	}
 
 	.navbar {
-		height: 70px;
+		height: auto;
+		min-height: 70px;
 		padding: 0.5rem clamp(1rem, 2vw, 1.5rem);
 		flex-wrap: wrap;
 		row-gap: 0.5rem;
@@ -1317,10 +1318,7 @@ select:focus {
 	}
 
 	.nav-links {
-		position: absolute;
-		top: 70px;
-		left: 0;
-		right: 0;
+		position: static;
 		background: var(--valorant-bg);
 		border-bottom: 1px solid rgba(236, 232, 225, 0.18);
 		flex-direction: column;
@@ -1343,11 +1341,8 @@ select:focus {
 	}
 
 	.nav-auth {
-		position: absolute;
-		top: 70px;
-		margin-top: 150px;
-		left: 0;
-		right: 0;
+		position: static;
+		margin-top: 0;
 		background: var(--valorant-bg);
 		border-bottom: 1px solid rgba(236, 232, 225, 0.18);
 		width: 100%;
@@ -1571,11 +1566,14 @@ select:focus {
 	}
 
 	.navbar {
-		height: 65px;
+		height: auto;
+		min-height: 65px;
 		padding: 0.4rem 0.8rem;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		flex-wrap: wrap;
+		row-gap: 0.4rem;
 	}
 
 	.burger-menu {
@@ -1592,10 +1590,7 @@ select:focus {
 	}
 
 	.nav-links {
-		position: absolute;
-		top: 65px;
-		left: 0;
-		right: 0;
+		position: static;
 		background: var(--valorant-bg);
 		border-bottom: 1px solid rgba(236, 232, 225, 0.18);
 		flex-direction: column;
@@ -1617,11 +1612,8 @@ select:focus {
 	}
 
 	.nav-auth {
-		position: absolute;
-		top: 65px;
-		margin-top: 120px;
-		left: 0;
-		right: 0;
+		position: static;
+		margin-top: 0;
 		background: var(--valorant-bg);
 		border-bottom: 1px solid rgba(236, 232, 225, 0.18);
 		width: 100%;
