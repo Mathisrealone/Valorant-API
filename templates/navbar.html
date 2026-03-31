@@ -1,22 +1,27 @@
 {{define "navbar"}}
 <nav class="navbar">
-  <div class="nav-links">
-    <div class="nav-brand">
-      <img src="/static/images/Logo-valorant.svg" alt="Logo Valorant">
-      <span class="nav-brand-text">Valorant-API</span>
-    </div>
+  <div class="nav-brand">
+    <img src="/static/images/Logo-valorant.svg" alt="Logo Valorant">
+    <span class="nav-brand-text">Valorant-API</span>
+  </div>
+
+  <button class="burger-menu" id="burgerMenu" aria-label="Menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="nav-links" id="navLinks">
     <a href="/" class="nav-link">Accueil</a>
     <a href="/agents" class="nav-link">Agents</a>
     <a href="/weapons" class="nav-link">Arsenal</a>
     <a href="/maps" class="nav-link">Maps</a>
-    {{if .Username}}
-    <a href="/profile" class="nav-link">Mon Profil</a>
-    {{end}}
   </div>
 
-  <div class="nav-auth">
+  <div class="nav-auth" id="navAuth">
     {{if .Username}}
     <span>Bonjour <strong>{{.Username}}</strong></span>
+    <a href="/profile" class="nav-link nav-link-auth">Mon Profil</a>
     <a href="/logout" class="btn btn-secondary nav-btn">Déconnexion</a>
     {{else}}
     <a href="/login" class="btn btn-secondary nav-btn">Connexion</a>
@@ -24,5 +29,27 @@
     {{end}}
   </div>
 </nav>
+
+<script>
+  const burgerMenu = document.getElementById('burgerMenu');
+  const navLinks = document.getElementById('navLinks');
+  const navAuth = document.getElementById('navAuth');
+
+  burgerMenu.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+    navAuth.classList.toggle('active');
+    burgerMenu.classList.toggle('active');
+  });
+
+  // Fermer le menu quand on clique sur un lien
+  const links = navLinks.querySelectorAll('a');
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('active');
+      navAuth.classList.remove('active');
+      burgerMenu.classList.remove('active');
+    });
+  });
+</script>
 <hr>
 {{end}}
