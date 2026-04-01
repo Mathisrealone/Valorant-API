@@ -2,34 +2,27 @@ package main
 
 import "gorm.io/gorm"
 
-// --- LES TABLES DE LA BASE DE DONNÉES ---
-
 type User struct {
 	gorm.Model
-	Username string `gorm:"unique;not null"`
-	Password string `gorm:"not null"`
-	RankName string `gorm:"column:rank_name"` // Le nom (ex: Gold 3)
-	RankIcon string `gorm:"column:rank_icon"` // L'URL de l'image
-	// Cette ligne dit à GORM : "Un utilisateur a plusieurs favoris"
+	Username  string     `gorm:"unique;not null"`
+	Password  string     `gorm:"not null"`
+	RankName  string     `gorm:"column:rank_name"`
+	RankIcon  string     `gorm:"column:rank_icon"`
 	Favorites []Favorite `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE;"`
 }
 
 type Favorite struct {
-	gorm.Model      // Ajoute ID, CreatedAt, etc.
-	UserID     uint `gorm:"index"` // La clé étrangère (l'ID du User)
-	ItemName   string
-	ItemType   string // "agent", "weapon", ou "map"
-	ItemIcon   string
+	gorm.Model
+	UserID   uint `gorm:"index"`
+	ItemName string
+	ItemType string
+	ItemIcon string
 }
-
-// --- LES STRUCTURES POUR L'AFFICHAGE (DATA) ---
 
 type GlobalData struct {
-	User    string      // Le nom (pour l'affichage "Bonjour Mathis")
-	Content interface{} // Les agents, maps, etc.
+	User    string
+	Content interface{}
 }
-
-// --- LES STRUCTURES POUR L'API VALORANT ---
 
 type Tier struct {
 	TierName  string `json:"tierName"`
